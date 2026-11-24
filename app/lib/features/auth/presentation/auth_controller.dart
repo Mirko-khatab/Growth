@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import '../data/social_sign_in.dart';
 import '../domain/app_user.dart';
 
 /// `AsyncValue<AppUser?>`: loading while restoring the session, null when signed out.
@@ -41,7 +42,11 @@ class AuthController extends AsyncNotifier<AppUser?> {
     );
   }
 
-  Future<void> deleteAccount(String password) async {
+  Future<void> socialLogin(SocialCredential credential, {required String locale}) async {
+    state = AsyncData(await _repo.socialLogin(credential, locale: locale));
+  }
+
+  Future<void> deleteAccount(String? password) async {
     await _repo.deleteAccount(password);
     state = const AsyncData(null);
   }

@@ -5,6 +5,10 @@ import 'dart:io' show Platform;
 abstract final class Env {
   static const _apiUrl = String.fromEnvironment('API_URL');
 
+  /// Google sign-in: the OAuth client ids from Google Cloud → Credentials (Web + iOS). Empty = button hidden.
+  static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
   /// RevenueCat public SDK keys (App Store / Google Play). Empty = store billing hidden.
   static const revenueCatAndroidKey = String.fromEnvironment('REVENUECAT_ANDROID_KEY');
   static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');

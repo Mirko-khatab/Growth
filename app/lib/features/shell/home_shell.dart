@@ -105,7 +105,9 @@ class _GlassNavBar extends StatelessWidget {
                       height: 36,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 32, spreadRadius: 4)],
+                        boxShadow: [
+                          BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 32, spreadRadius: 4)
+                        ],
                       ),
                     ),
                   ),

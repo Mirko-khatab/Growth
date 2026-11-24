@@ -10,6 +10,7 @@ import { createEntitlementsService, type EntitlementsService } from './entitleme
 import { createAuthRepository } from './modules/auth/auth.repository';
 import { authRoutes } from './modules/auth/auth.routes';
 import { createAuthService, type AuthService } from './modules/auth/auth.service';
+import { createSocialVerifier } from './modules/auth/social';
 import { createBillingRepository } from './modules/billing/billing.repository';
 import { adminRoutes, billingRoutes } from './modules/billing/billing.routes';
 import { createBillingService, type BillingService } from './modules/billing/billing.service';
@@ -79,7 +80,7 @@ export function defaultDeps(): AppDeps {
   const nutrition = createNutritionService({ repo: createNutritionRepository(), entitlements });
 
   return {
-    auth: createAuthService({ repo: createAuthRepository() }),
+    auth: createAuthService({ repo: createAuthRepository(), social: createSocialVerifier() }),
     entitlements,
     habits,
     reports: createReportsService({ habits: habitsRepo, users }),

@@ -7,6 +7,7 @@ class AppUser {
     required this.reportingCurrency,
     required this.timezone,
     this.isAdmin = false,
+    this.hasPassword = true,
   });
 
   final String id;
@@ -19,6 +20,9 @@ class AppUser {
   /// can approve local payments
   final bool isAdmin;
 
+  /// false for Google / Apple-only accounts
+  final bool hasPassword;
+
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
         id: json['id'] as String,
         email: json['email'] as String,
@@ -27,5 +31,6 @@ class AppUser {
         reportingCurrency: json['reportingCurrency'] as String,
         timezone: json['timezone'] as String,
         isAdmin: json['isAdmin'] as bool? ?? false,
+        hasPassword: json['hasPassword'] as bool? ?? true,
       );
 }

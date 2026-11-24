@@ -10,6 +10,8 @@ export function toUserDto(user: User) {
     reportingCurrency: user.reportingCurrency,
     timezone: user.timezone,
     isAdmin: user.role === 'admin',
+    /** false for Google / Apple-only accounts */
+    hasPassword: user.passwordHash !== null,
     createdAt: user.createdAt.toISOString(),
   };
 }

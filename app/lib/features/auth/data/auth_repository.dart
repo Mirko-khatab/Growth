@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/token_storage.dart';
 import '../domain/app_user.dart';
+import 'social_sign_in.dart';
 
 class AuthRepository {
   AuthRepository(this._api, this._tokens);
@@ -28,17 +29,28 @@ class AuthRepository {
         'locale': locale,
       });
 
+  Future<AppUser> socialLogin(SocialCredential c, {required String locale}) => _authenticate('/auth/social', {
+        'provider': c.provider.name,
+        'idToken': c.idToken,
+        if (c.displayName != null) 'displayName': c.displayName,
+        'locale': locale,
+      });
+
   Future<AppUser> me() async => AppUser.fromJson(await _api.get<Map<String, dynamic>>('/me'));
 
   /// Permanently deletes the account and everything in it on the server, then forgets the session.
-  Future<void> deleteAccount(String password) async {
-    await _api.post<void>('/auth/delete-account', body: {'password': password});
+  /// [password] is null for Google / Apple-only accounts.
+  Future<void> deleteAccount(String? password) async {
+    await _api.post<void>('/auth/delete-account', body: {if (password != null) 'password': password});
     await _tokens.clear();
   }
 
   Future<void> logout() async {
     final tokens = await _tokens.read();
     await _tokens.clear();
+    try {
+      await SocialSignIn.signOut();
+    } catch (_) {}
     if (tokens != null) {
       // best effort — local sign-out must succeed even offline
       try {

@@ -62,8 +62,6 @@
     }
   },
   "todayStreaks": "Your streaks",
-  "todayAllDone": "All done for today. Proud of you!",
-  "todayNoHabits": "No habits yet. Tap here to start one.",
   "comingSoon": "Coming soon",
   "comingSoonBody": "This section is being built. It will be ready in the next update.",
   "settingsTitle": "Settings",
@@ -79,7 +77,6 @@
   "proBadge": "PRO",
   "paywallTitle": "Unlock with Pro",
   "paywallBody": "Upgrade to get unlimited habits, advanced reports and more.",
-  "paywallCta": "See plans",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "No connection. Check your internet and try again.",
   "errorInvalidCredentials": "Email or password is incorrect.",
@@ -134,7 +131,6 @@
   "habitReminders": "Reminders",
   "habitAddReminder": "Add time",
   "habitDeleteConfirm": "Delete this habit and all its history?",
-  "statCurrent": "Current",
   "statBest": "Best",
   "statSuccess": "Last 30 days",
   "statSlips": "Slips",
@@ -174,7 +170,6 @@
   },
   "savedMoney": "Money saved",
   "savedTime": "Time won back",
-  "checkInDone": "Done",
   "checkInSkip": "Skip today",
   "checkInSkipped": "Skipped",
   "checkInNotToday": "Rest day",
@@ -264,8 +259,6 @@
   "priorityLow": "Low",
   "priorityMedium": "Medium",
   "priorityHigh": "High",
-  "taskDueDate": "Date",
-  "taskDueTime": "Time",
   "taskNoDate": "No date (inbox)",
   "taskNoTime": "Any time",
   "taskRepeat": "Repeat",
@@ -379,7 +372,6 @@
   "walletOther": "Other",
   "finInitialBalance": "Current balance",
   "finAdjustBalance": "Correct balance",
-  "finAdjustHint": "What is the real balance now?",
   "finWalletDeleteConfirm": "Delete this wallet and all its transactions?",
   "finThisMonth": "This month",
   "finIncome": "Income",
@@ -394,11 +386,9 @@
   "finWallet": "Wallet",
   "finCategory": "Category",
   "finNote": "Note",
-  "finDate": "Date",
   "finFrom": "From",
   "finTo": "To",
   "finReceived": "Received",
-  "finReceivedHint": "Amount that arrived",
   "finImpliedRate": "Rate: 1 USD = {rate} IQD",
   "finTransactions": "Transactions",
   "finRecent": "Recent",
@@ -501,7 +491,6 @@
   "gymSuggestMoreTime": "Aim for {seconds} s",
   "gymPrWeight": "New heaviest lift!",
   "gymPrE1rm": "New strength record!",
-  "gymRecords": "Records",
   "gymBestE1rm": "Est. 1-rep max",
   "gymHeaviest": "Heaviest",
   "gymHistory": "History",
@@ -522,7 +511,6 @@
   "metricWeightReps": "Weight × reps",
   "metricReps": "Reps",
   "metricDuration": "Time",
-  "gymDeleteSession": "Delete this workout?",
   "muscleChest": "Chest",
   "muscleBack": "Back",
   "muscleShoulders": "Shoulders",
@@ -647,7 +635,6 @@
   "mealSnack": "Snacks",
   "nutAddFood": "Add food",
   "nutSearchFoods": "Search foods",
-  "nutServings": "Servings",
   "nutQuickAdd": "Quick add",
   "nutNewFood": "New food",
   "nutFoodName": "Food name",
@@ -658,7 +645,6 @@
   "nutMealPlanEmpty": "Add your coach's diet plan, then log a whole day in one tap.",
   "nutPlanLogged": "Meal plan logged",
   "nutWater": "Water",
-  "nutWaterValue": "{value} / {target} ml",
   "nutSteps": "Steps",
   "nutOfTarget": "{value} / {target}",
   "nutActiveKcal": "Active calories",
@@ -686,16 +672,6 @@
       }
     }
   },
-  "@nutWaterValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "@nutOfTarget": {
     "placeholders": {
       "value": {
@@ -717,7 +693,6 @@
   "dashSpent": "Spent this month",
   "dashWorkout": "Workout",
   "dashTrained": "Done today",
-  "dashNextWorkout": "Next: {day}",
   "dashNoPlan": "No plan yet",
   "reviewTitle": "Review",
   "reviewWeek": "Week",
@@ -729,10 +704,8 @@
   "reviewCompletion": "Completion",
   "reviewPerfectDays": "Perfect days",
   "reviewSessions": "Sessions",
-  "reviewSets": "Working sets",
   "reviewAvgKcal": "Avg calories",
   "reviewAvgWater": "Avg water",
-  "reviewLoggedDays": "Days logged",
   "reviewWeightChange": "Weight trend",
   "reviewEntries": "Entries",
   "reviewAvgMood": "Avg mood",
@@ -755,13 +728,6 @@
   "exportHabits": "Habits",
   "exportWorkouts": "Workouts",
   "exportFood": "Food log",
-  "@dashNextWorkout": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "@insHabitBest": {
     "placeholders": {
       "name": {
@@ -899,7 +865,6 @@
   "payLifetime": "Lifetime access",
   "payNoMethods": "Payment options are coming soon.",
   "payWelcome": "Welcome to Pro!",
-  "payCurrency": "Currency",
   "methodFib": "FIB",
   "methodZaincash": "ZainCash",
   "methodFastpay": "FastPay",
@@ -911,7 +876,6 @@
   "adminApproved": "Approved: Pro unlocked",
   "adminRejected": "Rejected",
   "settingsPlan": "Plan",
-  "planFree": "Free",
   "planPro": "Pro",
   "@paySave": {
     "placeholders": {
@@ -950,5 +914,8 @@
   },
   "deleteAccount": "Delete account",
   "deleteAccountBody": "Your account and all your data (habits, tasks, money, workouts and nutrition) will be permanently deleted. This cannot be undone. Enter your password to confirm.",
-  "deleteAccountConfirm": "Delete permanently"
+  "deleteAccountConfirm": "Delete permanently",
+  "authOr": "or",
+  "authContinueGoogle": "Continue with Google",
+  "authContinueApple": "Continue with Apple"
 }

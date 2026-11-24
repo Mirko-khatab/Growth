@@ -4,9 +4,10 @@ import rateLimit from 'express-rate-limit';
 import { AppError, ErrorCode } from '../../core/errors';
 import { created, handle, ok } from '../../core/http';
 import { toUserDto } from '../users/user.dto';
-import { LoginBody, RefreshBody, RegisterBody } from './auth.schemas';
+import { LoginBody, RefreshBody, RegisterBody, SocialBody } from './auth.schemas';
 import { currentUserId, requireAuth } from './auth.middleware';
 import type { AuthService } from './auth.service';
+import { SOCIAL_PROVIDERS, isSocialEnabled } from './social';
 
 export function authRoutes(auth: AuthService): Router {
   const router = Router();
@@ -38,6 +39,22 @@ export function authRoutes(auth: AuthService): Router {
   );
 
   router.post(
+    '/social',
+    handle({ body: SocialBody }, async (req, res) => {
+      const { user, tokens, created: isNew } = await auth.socialLogin(req.valid.body, req.header('user-agent') ?? null);
+      (isNew ? created : ok)(res, { user: toUserDto(user), ...tokens });
+    }),
+  );
+
+  /** Which sign-in buttons the app should show. */
+  router.get(
+    '/providers',
+    handle({}, async (_req, res) => {
+      ok(res, SOCIAL_PROVIDERS.filter(isSocialEnabled));
+    }),
+  );
+
+  router.post(
     '/refresh',
     handle({ body: RefreshBody }, async (req, res) => {
       ok(res, await auth.refresh(req.valid.body.refreshToken, req.header('user-agent') ?? null));
@@ -55,7 +72,7 @@ export function authRoutes(auth: AuthService): Router {
   router.post(
     '/delete-account',
     requireAuth,
-    handle({ body: z.object({ password: z.string().min(1).max(200) }) }, async (req, res) => {
+    handle({ body: z.object({ password: z.string().min(1).max(200).optional() }) }, async (req, res) => {
       await auth.deleteAccount(currentUserId(req), req.valid.body.password);
       res.status(204).end();
     }),

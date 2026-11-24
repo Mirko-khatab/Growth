@@ -11,6 +11,12 @@ const EnvSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(60),
   CORS_ORIGINS: z.string().default('*'),
 
+  // ── Google / Apple sign-in (comma-separated OAuth client ids; unset = button hidden) ──
+  /** the Web, Android and iOS client ids from Google Cloud → Credentials */
+  GOOGLE_CLIENT_IDS: z.string().optional(),
+  /** the iOS bundle id (app.growth), plus a Services ID if web sign-in is added */
+  APPLE_CLIENT_IDS: z.string().optional(),
+
   // ── billing (all optional: a method only appears in the app once configured) ──
   /** shared secret RevenueCat sends in the Authorization header of its webhooks */
   REVENUECAT_WEBHOOK_AUTH: z.string().min(16).optional(),

@@ -8,6 +8,7 @@ import '../../../core/l10n/error_messages.dart';
 import '../../../core/l10n/locale_controller.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
+import 'social_buttons.dart';
 import 'validators.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -93,6 +94,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Space.gapXl,
               GradientButton(label: l10n.authRegister, loading: _loading, onPressed: _submit),
               Space.gapMd,
+              const SocialButtons(),
               TextButton(onPressed: () => context.go(Routes.login), child: Text(l10n.authHaveAccount)),
             ],
           ),

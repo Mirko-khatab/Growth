@@ -20,7 +20,8 @@ datasource db {
 model User {
   id                String    @id @db.Char(36)
   email             String    @unique @db.VarChar(191)
-  passwordHash      String    @map("password_hash") @db.VarChar(255)
+  /// null for accounts that only sign in with Google / Apple
+  passwordHash      String?   @map("password_hash") @db.VarChar(255)
   displayName       String    @map("display_name") @db.VarChar(100)
   locale            String    @default("en") @db.VarChar(8)
   reportingCurrency String    @default("USD") @map("reporting_currency") @db.Char(3)
@@ -34,6 +35,7 @@ model User {
   deletedAt         DateTime? @map("deleted_at")
 
   refreshTokens   RefreshToken[]
+  identities      AuthIdentity[]
   subscriptions   Subscription[]
   habits          Habit[]
   habitLogs       HabitLog[]
@@ -62,6 +64,23 @@ model User {
   paymentRequests PaymentRequest[]
 
   @@map("users")
+}
+
+/// A Google or Apple account linked to a user (one user can have several).
+model AuthIdentity {
+  id        String   @id @db.Char(36)
+  userId    String   @map("user_id") @db.Char(36)
+  provider  String   @db.VarChar(16)
+  /// the provider's stable user id ("sub" claim)
+  subject   String   @db.VarChar(255)
+  email     String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("auth_identities")
 }
 
 model RefreshToken {

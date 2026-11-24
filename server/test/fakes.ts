@@ -3,12 +3,25 @@ import type { AuthRepository } from '../src/modules/auth/auth.repository';
 import type { PasswordHasher } from '../src/modules/auth/auth.service';
 
 /** In-memory AuthRepository so auth logic is tested without MySQL. */
-export function fakeAuthRepo(): AuthRepository & { users: User[]; tokens: RefreshToken[] } {
+export function fakeAuthRepo(): AuthRepository & {
+  users: User[];
+  tokens: RefreshToken[];
+  identities: { userId: string; provider: string; subject: string }[];
+} {
   const users: User[] = [];
   const tokens: RefreshToken[] = [];
+  const identities: { userId: string; provider: string; subject: string }[] = [];
   return {
     users,
     tokens,
+    identities,
+    findUserByIdentity: async (provider, subject) => {
+      const link = identities.find((i) => i.provider === provider && i.subject === subject);
+      return users.find((u) => u.id === link?.userId) ?? null;
+    },
+    linkIdentity: async (data) => {
+      identities.push(data);
+    },
     findUserByEmail: async (email) => users.find((u) => u.email === email) ?? null,
     findUserById: async (id) => users.find((u) => u.id === id) ?? null,
     deleteUser: async (id) => {

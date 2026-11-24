@@ -26,13 +26,16 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
     super.dispose();
   }
 
+  /// Google / Apple-only accounts have no password to confirm with.
+  bool get _hasPassword => ref.read(authControllerProvider).valueOrNull?.hasPassword ?? true;
+
   Future<void> _delete() async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).deleteAccount(_password.text);
+      await ref.read(authControllerProvider.notifier).deleteAccount(_hasPassword ? _password.text : null);
       // signed out → the router takes the user to the login screen
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -46,6 +49,7 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.colors;
+    final hasPassword = _hasPassword;
     return FrostedSheet(
       title: l10n.deleteAccount,
       children: [
@@ -57,14 +61,19 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
             Expanded(child: Text(l10n.deleteAccountBody, style: context.text.bodyMedium)),
           ],
         ),
-        Space.gapLg,
-        TextField(
-          controller: _password,
-          obscureText: true,
-          autofillHints: const [AutofillHints.password],
-          decoration: InputDecoration(labelText: l10n.authPassword, errorText: _error),
-          onChanged: (_) => setState(() {}),
-        ),
+        if (hasPassword) ...[
+          Space.gapLg,
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(labelText: l10n.authPassword, errorText: _error),
+            onChanged: (_) => setState(() {}),
+          ),
+        ] else if (_error != null) ...[
+          Space.gapMd,
+          Text(_error!, style: context.text.bodySmall?.copyWith(color: c.danger)),
+        ],
         Space.gapXl,
         FilledButton.icon(
           style: FilledButton.styleFrom(
@@ -73,7 +82,7 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
             minimumSize: const Size.fromHeight(52),
             shape: const StadiumBorder(),
           ),
-          onPressed: _busy || _password.text.isEmpty ? null : _delete,
+          onPressed: _busy || (hasPassword && _password.text.isEmpty) ? null : _delete,
           icon: _busy
               ? const SizedBox.square(
                   dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))

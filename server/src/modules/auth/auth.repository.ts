@@ -4,7 +4,7 @@ import { db, type Db } from '../../core/db';
 export interface NewUser {
   id: string;
   email: string;
-  passwordHash: string;
+  passwordHash: string | null;
   displayName: string;
   locale: string;
   timezone: string;
@@ -23,6 +23,8 @@ export interface NewRefreshToken {
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<User | null>;
   findUserById(id: string): Promise<User | null>;
+  findUserByIdentity(provider: string, subject: string): Promise<User | null>;
+  linkIdentity(data: { id: string; userId: string; provider: string; subject: string; email: string | null }): Promise<void>;
   /** Permanently removes the user; every owned row cascades. */
   deleteUser(id: string): Promise<void>;
   createUser(data: NewUser): Promise<User>;
@@ -35,6 +37,16 @@ export interface AuthRepository {
 export function createAuthRepository(prisma: Db = db): AuthRepository {
   return {
     findUserByEmail: (email) => prisma.user.findFirst({ where: { email, deletedAt: null } }),
+    findUserByIdentity: async (provider, subject) =>
+      (
+        await prisma.authIdentity.findUnique({
+          where: { provider_subject: { provider, subject } },
+          include: { user: true },
+        })
+      )?.user ?? null,
+    linkIdentity: async (data) => {
+      await prisma.authIdentity.create({ data });
+    },
     findUserById: (id) => prisma.user.findFirst({ where: { id, deletedAt: null } }),
     deleteUser: async (id) => {
       await prisma.user.delete({ where: { id } });

@@ -7,6 +7,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/l10n/error_messages.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
+import 'social_buttons.dart';
 import 'validators.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -84,6 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Space.gapXl,
               GradientButton(label: l10n.authLogin, loading: _loading, onPressed: _submit),
               Space.gapMd,
+              const SocialButtons(),
               TextButton(onPressed: () => context.go(Routes.register), child: Text(l10n.authNoAccount)),
             ],
           ),

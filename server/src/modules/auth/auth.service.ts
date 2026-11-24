@@ -3,7 +3,8 @@ import type { User } from '@prisma/client';
 import { AppError, ErrorCode } from '../../core/errors';
 import { newId } from '../../core/ids';
 import type { AuthRepository } from './auth.repository';
-import type { LoginInput, RegisterInput } from './auth.schemas';
+import type { LoginInput, RegisterInput, SocialInput } from './auth.schemas';
+import type { SocialVerifier } from './social';
 import { generateRefreshToken, hashToken, refreshExpiry, signAccessToken } from './tokens';
 
 export interface AuthTokens {
@@ -23,10 +24,11 @@ export const argon2Hasher: PasswordHasher = {
 
 export function createAuthService(deps: {
   repo: AuthRepository;
+  social?: SocialVerifier;
   hasher?: PasswordHasher;
   now?: () => Date;
 }) {
-  const { repo, hasher = argon2Hasher, now = () => new Date() } = deps;
+  const { repo, social, hasher = argon2Hasher, now = () => new Date() } = deps;
 
   async function issueTokens(userId: string, familyId: string, userAgent: string | null): Promise<AuthTokens> {
     const refresh = generateRefreshToken();
@@ -58,10 +60,43 @@ export function createAuthService(deps: {
     async login(input: LoginInput, userAgent: string | null): Promise<{ user: User; tokens: AuthTokens }> {
       const user = await repo.findUserByEmail(input.email);
       // verify even when the user is missing would be ideal for timing; argon2 cost dominates either way
-      if (!user || !(await hasher.verify(user.passwordHash, input.password))) {
+      // Google / Apple-only accounts have no password
+      if (!user?.passwordHash || !(await hasher.verify(user.passwordHash, input.password))) {
         throw new AppError(ErrorCode.INVALID_CREDENTIALS, 401);
       }
       return { user, tokens: await issueTokens(user.id, newId(), userAgent) };
+    },
+
+    /**
+     * Google / Apple sign-in. Returning users are found by the provider's id; a first sign-in links to an
+     * existing account when the provider verified the same email, otherwise creates a new account.
+     */
+    async socialLogin(
+      input: SocialInput,
+      userAgent: string | null,
+    ): Promise<{ user: User; tokens: AuthTokens; created: boolean }> {
+      if (!social) throw new AppError(ErrorCode.FORBIDDEN, 503, 'Social sign-in is not configured');
+      const id = await social.verify(input.provider, input.idToken);
+
+      let user = await repo.findUserByIdentity(id.provider, id.subject);
+      let created = false;
+      if (!user) {
+        if (!id.email) throw AppError.badRequest([{ path: 'idToken', message: 'The account has no verified email' }]);
+        user = await repo.findUserByEmail(id.email);
+        if (!user) {
+          user = await repo.createUser({
+            id: newId(),
+            email: id.email,
+            passwordHash: null,
+            displayName: input.displayName ?? id.name ?? id.email.split('@')[0]!,
+            locale: input.locale,
+            timezone: input.timezone,
+          });
+          created = true;
+        }
+        await repo.linkIdentity({ id: newId(), userId: user.id, provider: id.provider, subject: id.subject, email: id.email });
+      }
+      return { user, tokens: await issueTokens(user.id, newId(), userAgent), created };
     },
 
     /**
@@ -81,11 +116,14 @@ export function createAuthService(deps: {
       return issueTokens(stored.userId, stored.familyId, userAgent);
     },
 
-    /** Store rules require in-app account deletion; the password guards against a borrowed phone. */
-    async deleteAccount(userId: string, password: string): Promise<void> {
+    /** Store rules require in-app account deletion; a password (when set) guards against a borrowed phone. */
+    async deleteAccount(userId: string, password: string | undefined): Promise<void> {
       const user = await repo.findUserById(userId);
       if (!user) throw AppError.unauthenticated();
-      if (!(await hasher.verify(user.passwordHash, password))) throw new AppError(ErrorCode.INVALID_CREDENTIALS, 401);
+      // Google / Apple-only accounts have no password; the signed-in session is the confirmation
+      if (user.passwordHash && !(password && (await hasher.verify(user.passwordHash, password)))) {
+        throw new AppError(ErrorCode.INVALID_CREDENTIALS, 401);
+      }
       await repo.deleteUser(user.id);
     },
 

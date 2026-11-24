@@ -1,0 +1,98 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../../app/routes.dart';
+import '../../../core/l10n/locale_controller.dart';
+import '../../../core/notifications/notification_service.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../data/habits_repository.dart';
+import '../domain/habit.dart';
+import 'habits_providers.dart';
+
+typedef Quote = ({String text, String audience});
+
+/// Localized motivational quotes, cached for the session.
+final quotesProvider = FutureProvider<List<Quote>>((ref) async {
+  ref.watch(effectiveLocaleProvider);
+  final user = await ref.watch(authControllerProvider.future);
+  if (user == null) return const [];
+  return ref.read(habitsRepositoryProvider).quotes();
+});
+
+/// iOS keeps at most 64 pending notifications; stay safely under it.
+const _maxPending = 60;
+const _daysAhead = 7;
+
+/// Plans the next week of reminders. Pure: no plugin, no clock — easy to test.
+///
+/// Each day gets its own notification (instead of one repeating one) so the text can
+/// change: a different quote, the user's own "why", and the projected streak count.
+List<ScheduledReminder> planReminders({
+  required List<Habit> habits,
+  required List<Quote> quotes,
+  required AppLocalizations l10n,
+  required tz.TZDateTime now,
+}) {
+  final slots = habits.fold<int>(0, (sum, h) => sum + h.reminderTimes.length);
+  if (slots == 0) return const [];
+  final days = math.max(1, math.min(_daysAhead, _maxPending ~/ slots));
+  final result = <ScheduledReminder>[];
+
+  for (final (hi, habit) in habits.indexed) {
+    final pool = quotes.where((q) => q.audience == 'any' || q.audience == habit.kind.name).toList();
+    for (final (ri, time) in habit.reminderTimes.indexed) {
+      final [hour, minute] = time.split(':').map(int.parse).toList();
+      for (var d = 0; d < days; d++) {
+        final at = tz.TZDateTime(now.location, now.year, now.month, now.day + d, hour, minute);
+        if (!at.isAfter(now)) continue;
+        if (!habit.isQuit) {
+          if (!habit.schedule.includes(at)) continue;
+          // already checked in today — don't nag
+          if (d == 0 && habit.stats.isHandledToday) continue;
+        }
+
+        // alternate between the user's own "why" and a rotating quote
+        final quote = pool.isEmpty ? null : pool[(at.day + hi * 3 + ri) % pool.length].text;
+        final body = habit.why != null && (d.isEven || quote == null) ? habit.why! : (quote ?? '');
+        final title = habit.isQuit
+            ? l10n.notifQuitTitle(habit.name, _projectedCleanDays(habit, at))
+            : '🔥 ${l10n.notifBuildTitle(habit.name)}';
+
+        result.add(ScheduledReminder(
+          // stable, collision-free ids: habit index · reminder index · day
+          id: hi * 1000 + ri * 10 + d,
+          at: at,
+          title: title,
+          body: body,
+          payload: Routes.habitDetail(habit.id),
+        ));
+      }
+    }
+  }
+  return result;
+}
+
+int _projectedCleanDays(Habit habit, DateTime at) {
+  final since = habit.stats.cleanSince;
+  return since == null ? habit.stats.currentStreak : math.max(0, at.difference(since).inDays);
+}
+
+/// Watched by the home shell: whenever habits, quotes or the language change,
+/// all pending reminders are rebuilt.
+final reminderSyncProvider = Provider<void>((ref) {
+  final habits = ref.watch(habitsControllerProvider).valueOrNull;
+  final quotes = ref.watch(quotesProvider).valueOrNull ?? const [];
+  final user = ref.watch(authControllerProvider).valueOrNull;
+  final locale = ref.watch(effectiveLocaleProvider);
+  if (habits == null || user == null) return;
+
+  final service = ref.read(notificationServiceProvider);
+  final l10n = lookupAppLocalizations(locale);
+  final location = NotificationService.location(user.timezone);
+  final plan = planReminders(habits: habits, quotes: quotes, l10n: l10n, now: tz.TZDateTime.now(location));
+
+  service.replaceAll(plan, channelName: l10n.notifChannelName, channelDescription: l10n.notifChannelDescription);
+});

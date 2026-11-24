@@ -1,0 +1,28 @@
+# Node
+node_modules/
+dist/
+coverage/
+.env
+.env.prod
+*.log
+
+# Android release signing — keep these out of git and back them up somewhere safe
+app/android/key.properties
+app/android/*.jks
+app/android/app/*.jks
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/lib/l10n/generated/
+*.g.dart
+*.freezed.dart
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

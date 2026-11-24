@@ -1,0 +1,218 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/routes.dart';
+import '../../../core/design_system/design_system.dart';
+import '../../../core/l10n/locale_controller.dart';
+import '../../../core/theme/theme_mode_controller.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../../../core/entitlements/entitlement_gate.dart';
+import '../../../core/entitlements/entitlements.dart';
+import '../../reviews/export_sheet.dart';
+import 'delete_account_sheet.dart';
+import '../../shell/tab_page.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final user = ref.watch(authControllerProvider).valueOrNull;
+    final selectedLocale = ref.watch(localeControllerProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final digits = ref.watch(digitStyleProvider);
+    final isPro = ref.watch(entitlementsProvider).valueOrNull?.isPro ?? false;
+
+    return TabPage(
+      title: l10n.settingsTitle,
+      slivers: [
+        if (user != null)
+          SliverToBoxAdapter(
+            child: GlassCard(
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: context.colors.tealGlass,
+                    child: Text(
+                      user.displayName.characters.first.toUpperCase(),
+                      style: context.text.titleLarge?.copyWith(color: context.colors.primary),
+                    ),
+                  ),
+                  Space.gapMd,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(user.displayName, style: context.text.titleMedium),
+                        Text(user.email, style: context.text.bodySmall, textDirection: TextDirection.ltr),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SliverToBoxAdapter(child: Space.gapMd),
+        SliverToBoxAdapter(
+          child: GlassCard(
+            tinted: !isPro,
+            padding: const EdgeInsets.symmetric(vertical: Space.xs),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.workspace_premium_rounded, color: context.colors.primary),
+                  title: Text(l10n.settingsPlan, style: context.text.bodyLarge),
+                  trailing: isPro ? Text(l10n.planPro, style: context.text.titleSmall) : const ProBadge(),
+                  onTap: () => context.push(Routes.paywall),
+                ),
+                if (user?.isAdmin ?? false)
+                  _Link(icon: Icons.fact_check_rounded, label: l10n.adminTitle, route: Routes.adminPayments),
+              ],
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.moreGrowth)),
+        SliverToBoxAdapter(
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: Space.xs),
+            child: Column(
+              children: [
+                _Link(icon: Icons.flag_rounded, label: l10n.goalsTitle, route: Routes.goals),
+                _Link(icon: Icons.menu_book_rounded, label: l10n.journalTitle, route: Routes.journal),
+                _Link(icon: Icons.inbox_rounded, label: l10n.inboxTitle, route: Routes.inbox),
+                _Link(icon: Icons.insights_rounded, label: l10n.reviewTitle, route: Routes.review),
+                ListTile(
+                  leading: Icon(Icons.ios_share_rounded, color: context.colors.primary),
+                  title: Text(l10n.exportTitle, style: context.text.bodyLarge),
+                  trailing: const ProBadge(),
+                  onTap: () => showExportSheet(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.settingsLanguage)),
+        SliverToBoxAdapter(
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+            child: Column(
+              children: [
+                _Choice(
+                  label: l10n.languageSystem,
+                  selected: selectedLocale == null,
+                  onTap: () => ref.read(localeControllerProvider.notifier).set(null),
+                ),
+                for (final locale in AppLocales.supported)
+                  _Choice(
+                    label: AppLocales.nativeName(locale),
+                    selected: selectedLocale == locale,
+                    onTap: () => ref.read(localeControllerProvider.notifier).set(locale),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.settingsTheme)),
+        SliverToBoxAdapter(
+          child: SegmentedButton<ThemeMode>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                  value: ThemeMode.dark, label: Text(l10n.themeDark), icon: const Icon(Icons.dark_mode_rounded)),
+              ButtonSegment(
+                  value: ThemeMode.light, label: Text(l10n.themeLight), icon: const Icon(Icons.light_mode_rounded)),
+              ButtonSegment(
+                  value: ThemeMode.system,
+                  label: Text(l10n.themeSystem),
+                  icon: const Icon(Icons.brightness_auto_rounded)),
+            ],
+            selected: {themeMode},
+            onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.settingsDigits)),
+        SliverToBoxAdapter(
+          child: SegmentedButton<DigitStyle>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: DigitStyle.western, label: Text(l10n.digitsWestern)),
+              ButtonSegment(value: DigitStyle.eastern, label: Text(l10n.digitsEastern)),
+            ],
+            selected: {digits},
+            onSelectionChanged: (s) => ref.read(digitStyleProvider.notifier).set(s.first),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXxl),
+        SliverToBoxAdapter(
+          child: GlassCard(
+            onTap: () => ref.read(authControllerProvider.notifier).logout(),
+            child: Row(
+              children: [
+                Icon(Icons.logout_rounded, color: context.colors.danger),
+                Space.gapMd,
+                Text(l10n.authLogout, style: context.text.titleMedium?.copyWith(color: context.colors.danger)),
+              ],
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Center(
+            child: TextButton(
+              onPressed: () => showDeleteAccountSheet(context),
+              style: TextButton.styleFrom(foregroundColor: context.colors.onBgMuted),
+              child: Text(l10n.deleteAccount),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Link extends StatelessWidget {
+  const _Link({required this.icon, required this.label, required this.route});
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: context.colors.primary),
+      title: Text(label, style: context.text.bodyLarge),
+      trailing: Icon(context.isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
+      onTap: () => context.push(route),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ListTile(
+      onTap: onTap,
+      title: Text(label, style: context.text.bodyLarge),
+      trailing: AnimatedSwitcher(
+        duration: Motion.fast,
+        child: selected
+            ? Icon(Icons.check_circle_rounded, key: const ValueKey(true), color: c.primary)
+            : const SizedBox(key: ValueKey(false), width: 24),
+      ),
+    );
+  }
+}

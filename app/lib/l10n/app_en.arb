@@ -1,0 +1,954 @@
+{
+  "@@locale": "en",
+  "appName": "Growth",
+  "tagline": "Small steps. Every day.",
+  "navToday": "Today",
+  "navHabits": "Habits",
+  "navFinance": "Money",
+  "navGym": "Gym",
+  "navMore": "More",
+  "authWelcome": "Welcome back",
+  "authCreateAccount": "Create your account",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authDisplayName": "Your name",
+  "authLogin": "Log in",
+  "authRegister": "Sign up",
+  "authNoAccount": "New here? Create an account",
+  "authHaveAccount": "Already have an account? Log in",
+  "authLogout": "Log out",
+  "validationRequired": "This field is required",
+  "validationEmail": "Enter a valid email",
+  "validationPasswordLength": "At least 8 characters",
+  "validationNumber": "Enter a valid number",
+  "greetingMorning": "Good morning, {name}",
+  "@greetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingAfternoon": "Good afternoon, {name}",
+  "@greetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingEvening": "Good evening, {name}",
+  "@greetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDays": "{count, plural, =0{No streak yet} =1{1 day} other{{count} days}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakWeeks": "{count, plural, =0{No streak yet} =1{1 week} other{{count} weeks}}",
+  "@streakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayStreaks": "Your streaks",
+  "todayAllDone": "All done for today. Proud of you!",
+  "todayNoHabits": "No habits yet. Tap here to start one.",
+  "comingSoon": "Coming soon",
+  "comingSoonBody": "This section is being built. It will be ready in the next update.",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Appearance",
+  "settingsDigits": "Numbers",
+  "themeSystem": "System",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "digitsWestern": "123",
+  "digitsEastern": "١٢٣",
+  "languageSystem": "Device language",
+  "proBadge": "PRO",
+  "paywallTitle": "Unlock with Pro",
+  "paywallBody": "Upgrade to get unlimited habits, advanced reports and more.",
+  "paywallCta": "See plans",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "errorInvalidCredentials": "Email or password is incorrect.",
+  "errorEmailTaken": "This email is already registered.",
+  "errorSessionExpired": "Your session expired. Please log in again.",
+  "errorLimitReached": "You've reached the limit of your plan.",
+  "errorFeatureLocked": "This feature is part of Pro.",
+  "errorRateLimited": "Too many attempts. Please wait a moment.",
+  "errorValidation": "Please check the highlighted fields.",
+  "monthNames": "January|February|March|April|May|June|July|August|September|October|November|December",
+  "weekdayNames": "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonArchive": "Archive",
+  "commonUndo": "Undo",
+  "commonOptional": "optional",
+  "habitsBuilding": "Building",
+  "habitsQuitting": "Quitting",
+  "habitNew": "New habit",
+  "habitEdit": "Edit habit",
+  "habitsEmptyTitle": "Start your first habit",
+  "habitsEmptyBody": "Build something good or quit something bad. Small steps, every day.",
+  "habitKindBuild": "Build a habit",
+  "habitKindBuildHint": "Something you want to do regularly",
+  "habitKindQuit": "Quit a habit",
+  "habitKindQuitHint": "Something you want to stop",
+  "habitName": "Name",
+  "habitNameHintBuild": "e.g. Read 20 pages",
+  "habitNameHintQuit": "e.g. No social media at night",
+  "habitIcon": "Icon",
+  "habitColor": "Color",
+  "habitSchedule": "Schedule",
+  "scheduleDaily": "Every day",
+  "scheduleWeekdays": "Specific days",
+  "scheduleWeekly": "Times a week",
+  "timesPerWeek": "{count}× per week",
+  "@timesPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitStartDate": "Start date",
+  "habitQuitSince": "Quit since",
+  "habitValueSection": "What it costs you",
+  "habitCostPerDay": "Money spent per day",
+  "habitMinutesPerDay": "Time lost per day (minutes)",
+  "habitWhy": "Your why",
+  "habitWhyHint": "Why does this matter to you? We'll remind you.",
+  "habitReminders": "Reminders",
+  "habitAddReminder": "Add time",
+  "habitDeleteConfirm": "Delete this habit and all its history?",
+  "statCurrent": "Current",
+  "statBest": "Best",
+  "statSuccess": "Last 30 days",
+  "statSlips": "Slips",
+  "nextMilestone": "Next goal: {count}",
+  "@nextMilestone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanFor": "Clean for",
+  "durationDhm": "{d}d {h}h {m}m",
+  "@durationDhm": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHm": "{h}h {m}m",
+  "@durationHm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "savedMoney": "Money saved",
+  "savedTime": "Time won back",
+  "checkInDone": "Done",
+  "checkInSkip": "Skip today",
+  "checkInSkipped": "Skipped",
+  "checkInNotToday": "Rest day",
+  "relapseButton": "I slipped",
+  "relapseTitle": "It's okay. Let's learn from it.",
+  "relapseWhen": "When",
+  "relapseReason": "What led to it?",
+  "relapseMood": "How did you feel?",
+  "relapseTrigger": "Trigger",
+  "relapseTriggerHint": "e.g. a notification, after an argument",
+  "relapseNote": "Note",
+  "relapseSave": "Log it and restart",
+  "relapseLogged": "Logged. Your new streak starts now.",
+  "relapseAddReason": "Add your own",
+  "relapseReasonName": "Reason",
+  "relapsesRecent": "Recent slips",
+  "relapsesNone": "No slips. Keep it up!",
+  "reasonUnspecified": "No reason given",
+  "calendarTitle": "History",
+  "reportTitle": "Why do I slip?",
+  "reportTopReasons": "Most common reasons",
+  "reportWhen": "When it happens",
+  "reportPeak": "Riskiest time: {day} around {hour}",
+  "@reportPeak": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTriggers": "Common triggers",
+  "reportAvgMood": "Average mood",
+  "reportEmpty": "Nothing to analyze yet. That's a good thing.",
+  "celebrateDays": "{count, plural, =1{First day done!} other{{count}-day streak!}}",
+  "@celebrateDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "celebrateWeeks": "{count, plural, =1{First week done!} other{{count}-week streak!}}",
+  "@celebrateWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "celebrateBody": "You're on fire. Keep the flame alive!",
+  "celebrateCta": "Keep going",
+  "notifChannelName": "Habit reminders",
+  "notifChannelDescription": "Reminders and motivation for your habits",
+  "notifQuitTitle": "{name}: {count} days clean",
+  "@notifQuitTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifBuildTitle": "Time for: {name}",
+  "@notifBuildTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonEdit": "Edit",
+  "commonAdd": "Add",
+  "commonSeeAll": "See all",
+  "tasksTitle": "Tasks",
+  "taskAddHint": "Add a task…",
+  "taskNew": "New task",
+  "taskEdit": "Edit task",
+  "taskTitle": "Title",
+  "taskNotes": "Notes",
+  "taskCategory": "Category",
+  "taskPriority": "Priority",
+  "priorityLow": "Low",
+  "priorityMedium": "Medium",
+  "priorityHigh": "High",
+  "taskDueDate": "Date",
+  "taskDueTime": "Time",
+  "taskNoDate": "No date (inbox)",
+  "taskNoTime": "Any time",
+  "taskRepeat": "Repeat",
+  "repeatNone": "Doesn't repeat",
+  "repeatDaily": "Every day",
+  "repeatWeekdays": "Specific days",
+  "repeatMonthly": "Every month",
+  "taskEndDate": "Ends on",
+  "taskNoEnd": "Never ends",
+  "taskGoal": "Counts toward goal",
+  "taskNoGoal": "No goal",
+  "taskOverdue": "Overdue",
+  "taskDeleted": "Task deleted",
+  "tasksEmptyDay": "Nothing planned. Enjoy the day, or add a task.",
+  "tasksAllDone": "Everything done. Great day!",
+  "inboxTitle": "Inbox",
+  "inboxEmpty": "Your inbox is empty. Tasks without a date land here.",
+  "catPersonal": "Personal",
+  "catWork": "Work",
+  "catHealth": "Health",
+  "catLearning": "Learning",
+  "catHome": "Home",
+  "catFamily": "Family",
+  "catFinance": "Finance",
+  "catOther": "Other",
+  "summaryRate": "{done} of {due} done",
+  "@summaryRate": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsTitle": "Goals",
+  "goalNew": "New goal",
+  "goalEdit": "Edit goal",
+  "goalsEmpty": "Set a goal to aim for, big or small.",
+  "goalsActive": "Active",
+  "goalsCompleted": "Completed",
+  "goalTitle": "Goal",
+  "goalTitleHint": "e.g. Read 24 books this year",
+  "goalDescription": "Description",
+  "goalType": "How do you measure it?",
+  "goalTypeIncrement": "Count up",
+  "goalTypeIncrementHint": "e.g. read 24 books",
+  "goalTypeAbsolute": "Reach a value",
+  "goalTypeAbsoluteHint": "e.g. weight 90 → 80 kg",
+  "goalTypeMilestones": "Checklist",
+  "goalTypeMilestonesHint": "Finish linked tasks",
+  "goalStart": "Start",
+  "goalTarget": "Target",
+  "goalUnit": "Unit",
+  "goalUnitHint": "books, kg, km…",
+  "goalDeadline": "Deadline",
+  "goalNoDeadline": "No deadline",
+  "goalDaysLeft": "{count, plural, =0{Due today} =1{1 day left} other{{count} days left}}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalPastDeadline": "Past deadline",
+  "goalAddProgress": "Add progress",
+  "goalLogValue": "Log new value",
+  "goalAmount": "Amount",
+  "goalValue": "Value",
+  "goalHistory": "Progress history",
+  "goalLinkedTasks": "Linked tasks",
+  "goalLinkedTasksEmpty": "Link tasks to this goal from the task editor.",
+  "goalCompletedTitle": "Goal reached!",
+  "goalCompletedBody": "You did it. Time to set the next one.",
+  "goalDeleteConfirm": "Delete this goal and its history?",
+  "journalTitle": "Journal",
+  "journalToday": "How was your day?",
+  "journalPrompt": "Take a minute to reflect.",
+  "journalMood": "Mood",
+  "journalWins": "Wins",
+  "journalWinsHint": "What went well today?",
+  "journalImprove": "To improve",
+  "journalImproveHint": "What would you do differently?",
+  "journalNote": "Notes",
+  "journalSaved": "Saved",
+  "journalEmpty": "No entries yet. Start with today.",
+  "moreGrowth": "Growth",
+  "finNetWorth": "Net worth",
+  "finRate": "1 USD = {rate} IQD",
+  "finRateUpdated": "Updated {date}",
+  "finRateMissing": "Add today's USD → IQD rate to see everything in one currency.",
+  "finSetRate": "Set rate",
+  "finRates": "Exchange rates",
+  "finRateHint": "1 USD = ? IQD",
+  "finRateSaved": "Rate saved",
+  "finRateSourceManual": "Entered",
+  "finRateSourceExchange": "From an exchange",
+  "finWallets": "Wallets",
+  "finWalletNew": "New wallet",
+  "finWalletEdit": "Edit wallet",
+  "finWalletName": "Name",
+  "finWalletNameHint": "e.g. Cash, Bank, Savings",
+  "finCurrency": "Currency",
+  "finWalletType": "Type",
+  "walletCash": "Cash",
+  "walletBank": "Bank",
+  "walletCard": "Card",
+  "walletSavings": "Savings",
+  "walletOther": "Other",
+  "finInitialBalance": "Current balance",
+  "finAdjustBalance": "Correct balance",
+  "finAdjustHint": "What is the real balance now?",
+  "finWalletDeleteConfirm": "Delete this wallet and all its transactions?",
+  "finThisMonth": "This month",
+  "finIncome": "Income",
+  "finExpense": "Expense",
+  "finNet": "Net",
+  "finTransfer": "Transfer",
+  "finExchange": "Exchange",
+  "finAdjustment": "Adjustment",
+  "finAddExpense": "Add expense",
+  "finAddIncome": "Add income",
+  "finAmount": "Amount",
+  "finWallet": "Wallet",
+  "finCategory": "Category",
+  "finNote": "Note",
+  "finDate": "Date",
+  "finFrom": "From",
+  "finTo": "To",
+  "finReceived": "Received",
+  "finReceivedHint": "Amount that arrived",
+  "finImpliedRate": "Rate: 1 USD = {rate} IQD",
+  "finTransactions": "Transactions",
+  "finRecent": "Recent",
+  "finNoTransactions": "No transactions yet. Log your first expense or your salary.",
+  "finNoWallets": "Create a wallet to start tracking your money.",
+  "finDeleteTransaction": "Delete this transaction?",
+  "finReports": "Reports",
+  "finSpendingByCategory": "Spending by category",
+  "finIncomeVsExpense": "Income vs expense",
+  "finValuationHistorical": "At past rates",
+  "finValuationCurrent": "At today's rate",
+  "finRangeMonth": "This month",
+  "finRangeLastMonth": "Last month",
+  "finRange3Months": "3 months",
+  "finRangeYear": "This year",
+  "finUnconverted": "Some amounts are left out because no exchange rate is set.",
+  "finTableView": "Table",
+  "finChartView": "Chart",
+  "finBudgets": "Budgets",
+  "finBudgetSet": "Set budget",
+  "finBudgetLimit": "Monthly limit",
+  "finBudgetLeft": "{amount} left",
+  "finBudgetOver": "{amount} over",
+  "finBudgetsEmpty": "Set a monthly limit for a category to keep spending in check.",
+  "finAddCategory": "New category",
+  "finCategoryName": "Category name",
+  "@finRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "@finRateUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@finImpliedRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "@finBudgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@finBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gymToday": "Today's workout",
+  "gymNoProgram": "Add your coach's plan and the app will tell you what to lift each session.",
+  "gymCreateProgram": "Add plan",
+  "gymPrograms": "Plans",
+  "gymProgramNew": "New plan",
+  "gymProgramEdit": "Edit plan",
+  "gymProgramName": "Plan name",
+  "gymProgramNameHint": "e.g. Push Pull Legs",
+  "gymDayName": "Day name",
+  "gymDayNameHint": "e.g. Push, Day 1",
+  "gymAddDay": "Add day",
+  "gymAddExercise": "Add exercise",
+  "gymSets": "Sets",
+  "gymRepMin": "Min reps",
+  "gymRepMax": "Max reps",
+  "gymRest": "Rest (sec)",
+  "gymIncrement": "Increase by (kg)",
+  "gymActive": "Active",
+  "gymActivate": "Make active",
+  "gymDeleteProgram": "Delete this plan? Your workout history is kept.",
+  "gymStart": "Start workout",
+  "gymOtherDay": "Other days",
+  "gymFreeWorkout": "Empty workout",
+  "gymFinish": "Finish",
+  "gymFinished": "Workout saved. Great work!",
+  "gymWeight": "Weight",
+  "gymReps": "Reps",
+  "gymKg": "kg",
+  "gymLogSet": "Log set",
+  "gymWarmup": "Warm-up",
+  "gymSet": "Set {n}",
+  "gymLastTime": "Last time: {sets}",
+  "gymNoHistory": "First time: pick a weight you can lift with good form.",
+  "gymSuggestIncrease": "Go up to {weight} kg × {reps}",
+  "gymSuggestRepeat": "Stay at {weight} kg, aim for {reps} reps",
+  "gymSuggestDeload": "Drop to {weight} kg × {reps} to rebuild",
+  "gymSuggestFirst": "Start with {reps} reps",
+  "gymSuggestMoreReps": "Aim for {reps} reps",
+  "gymSuggestMoreTime": "Aim for {seconds} s",
+  "gymPrWeight": "New heaviest lift!",
+  "gymPrE1rm": "New strength record!",
+  "gymRecords": "Records",
+  "gymBestE1rm": "Est. 1-rep max",
+  "gymHeaviest": "Heaviest",
+  "gymHistory": "History",
+  "gymSessions": "Workouts",
+  "gymNoSessions": "No workouts yet. Your first one starts here.",
+  "gymVolume": "Volume",
+  "gymMinutes": "{minutes} min",
+  "gymExerciseCount": "{count, plural, =1{1 exercise} other{{count} exercises}}",
+  "gymTarget": "{sets} × {min}–{max}",
+  "gymRestTimer": "Rest",
+  "gymSkip": "Skip",
+  "gymSeconds": "{seconds} s",
+  "gymStrengthChart": "Estimated 1-rep max over time",
+  "gymNewExercise": "New exercise",
+  "gymExerciseName": "Exercise name",
+  "gymSearchExercises": "Search exercises",
+  "gymMetric": "Tracked by",
+  "metricWeightReps": "Weight × reps",
+  "metricReps": "Reps",
+  "metricDuration": "Time",
+  "gymDeleteSession": "Delete this workout?",
+  "muscleChest": "Chest",
+  "muscleBack": "Back",
+  "muscleShoulders": "Shoulders",
+  "muscleLegs": "Legs",
+  "muscleArms": "Arms",
+  "muscleCore": "Core",
+  "muscleFullBody": "Full body",
+  "muscleCardio": "Cardio",
+  "@gymSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymLastTime": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "@gymSuggestIncrease": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSuggestRepeat": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSuggestDeload": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSuggestFirst": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSuggestMoreReps": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSuggestMoreTime": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymExerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymTarget": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@gymSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "gymTabTraining": "Training",
+  "gymTabNutrition": "Nutrition",
+  "nutEaten": "Eaten",
+  "nutBurned": "Burned",
+  "nutRemaining": "Remaining",
+  "nutOver": "Over",
+  "nutKcalValue": "{value} kcal",
+  "nutProtein": "Protein",
+  "nutCarbs": "Carbs",
+  "nutFat": "Fat",
+  "nutGrams": "{value} g",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snacks",
+  "nutAddFood": "Add food",
+  "nutSearchFoods": "Search foods",
+  "nutServings": "Servings",
+  "nutQuickAdd": "Quick add",
+  "nutNewFood": "New food",
+  "nutFoodName": "Food name",
+  "nutServingName": "Serving",
+  "nutServingHint": "e.g. 1 plate, 100 g",
+  "nutLogPlan": "Log my meal plan",
+  "nutMealPlan": "Meal plan",
+  "nutMealPlanEmpty": "Add your coach's diet plan, then log a whole day in one tap.",
+  "nutPlanLogged": "Meal plan logged",
+  "nutWater": "Water",
+  "nutWaterValue": "{value} / {target} ml",
+  "nutSteps": "Steps",
+  "nutOfTarget": "{value} / {target}",
+  "nutActiveKcal": "Active calories",
+  "nutActivity": "Activity",
+  "nutWeight": "Body weight",
+  "nutLogWeight": "Log weight",
+  "nutWeightTrend": "7-day trend: {change} kg",
+  "nutNoWeight": "No weigh-ins yet.",
+  "nutTargets": "Daily targets",
+  "nutTargetKcal": "Calories",
+  "nutTargetWater": "Water (ml)",
+  "nutTargetSteps": "Steps",
+  "nutEmptyMeal": "Nothing logged yet",
+  "@nutKcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@nutGrams": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@nutWaterValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@nutOfTarget": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@nutWeightTrend": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCaloriesLeft": "Calories left",
+  "dashSpent": "Spent this month",
+  "dashWorkout": "Workout",
+  "dashTrained": "Done today",
+  "dashNextWorkout": "Next: {day}",
+  "dashNoPlan": "No plan yet",
+  "reviewTitle": "Review",
+  "reviewWeek": "Week",
+  "reviewMonth": "Month",
+  "reviewInsights": "Insights",
+  "reviewNoInsights": "Keep logging and insights will appear as the period fills up.",
+  "reviewVsPrevious": "vs previous",
+  "reviewAvgSuccess": "Average success",
+  "reviewCompletion": "Completion",
+  "reviewPerfectDays": "Perfect days",
+  "reviewSessions": "Sessions",
+  "reviewSets": "Working sets",
+  "reviewAvgKcal": "Avg calories",
+  "reviewAvgWater": "Avg water",
+  "reviewLoggedDays": "Days logged",
+  "reviewWeightChange": "Weight trend",
+  "reviewEntries": "Entries",
+  "reviewAvgMood": "Avg mood",
+  "insHabitBest": "{name} was your best habit: {pct}% done",
+  "insHabitStruggling": "{name} needs attention: only {pct}% done",
+  "insTasksUp": "You finished {pct}% of your tasks, {points} points better",
+  "insTasksDown": "Task completion dropped to {pct}% ({points} points lower)",
+  "insPerfectDays": "{count} perfect days with every task done",
+  "insSpendingUp": "You spent {pct}% more than the previous period",
+  "insSpendingDown": "You spent {pct}% less than the previous period",
+  "insTopCategory": "Most of your spending went to {label}",
+  "insGymMore": "{count} workouts, up from {previous}",
+  "insGymMissed": "No workouts this period (you did {previous} before)",
+  "insWeightChange": "Your weight trend moved {kg} kg",
+  "insMoodUp": "Your mood improved (average {mood})",
+  "insMoodDown": "Your mood dipped (average {mood})",
+  "exportTitle": "Export data",
+  "exportBody": "A CSV file for Excel or Google Sheets, covering the last 12 months.",
+  "exportTransactions": "Transactions",
+  "exportHabits": "Habits",
+  "exportWorkouts": "Workouts",
+  "exportFood": "Food log",
+  "@dashNextWorkout": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@insHabitBest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@insHabitStruggling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@insTasksUp": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@insTasksDown": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@insPerfectDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insSpendingUp": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@insSpendingDown": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@insTopCategory": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@insGymMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "previous": {
+        "type": "int"
+      }
+    }
+  },
+  "@insGymMissed": {
+    "placeholders": {
+      "previous": {
+        "type": "int"
+      }
+    }
+  },
+  "@insWeightChange": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "@insMoodUp": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "@insMoodDown": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "payTitle": "Growth Pro",
+  "paySubtitle": "Unlock everything and support an independent app.",
+  "payFeatHabits": "Unlimited habits and goals",
+  "payFeatReports": "Advanced reports: when and why you slip",
+  "payFeatMoney": "Budgets and unlimited wallets",
+  "payFeatGym": "Progressive-overload coaching and strength charts",
+  "payFeatNutrition": "Protein, carbs and fat tracking",
+  "payFeatRecurring": "Recurring tasks",
+  "payFeatExport": "Export your data to CSV",
+  "payMonthly": "Monthly",
+  "payYearly": "Yearly",
+  "payPerMonth": "/ month",
+  "payPerYear": "/ year",
+  "paySave": "Save {pct}%",
+  "paySubscribe": "Subscribe",
+  "payRestore": "Restore purchases",
+  "payLocalTitle": "Pay locally",
+  "paySendTo": "1. Send {amount} to:",
+  "payCopy": "Copy",
+  "payCopied": "Copied",
+  "payEnterReference": "2. Enter the transaction number from your payment app",
+  "payReference": "Transaction number",
+  "paySubmit": "Submit for approval",
+  "payPending": "Payment under review",
+  "payPendingBody": "Pro unlocks as soon as your payment of {amount} is confirmed.",
+  "payActive": "You're on Pro",
+  "payActiveUntil": "Active until {date}",
+  "payCanceledUntil": "Cancelled, active until {date}",
+  "payLifetime": "Lifetime access",
+  "payNoMethods": "Payment options are coming soon.",
+  "payWelcome": "Welcome to Pro!",
+  "payCurrency": "Currency",
+  "methodFib": "FIB",
+  "methodZaincash": "ZainCash",
+  "methodFastpay": "FastPay",
+  "methodCash": "Cash",
+  "adminTitle": "Payment approvals",
+  "adminEmpty": "No payments waiting.",
+  "adminApprove": "Approve",
+  "adminReject": "Reject",
+  "adminApproved": "Approved: Pro unlocked",
+  "adminRejected": "Rejected",
+  "settingsPlan": "Plan",
+  "planFree": "Free",
+  "planPro": "Pro",
+  "@paySave": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@paySendTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@payPendingBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@payActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@payCanceledUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccount": "Delete account",
+  "deleteAccountBody": "Your account and all your data (habits, tasks, money, workouts and nutrition) will be permanently deleted. This cannot be undone. Enter your password to confirm.",
+  "deleteAccountConfirm": "Delete permanently"
+}

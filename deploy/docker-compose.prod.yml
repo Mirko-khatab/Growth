@@ -1,0 +1,50 @@
+# VPS deployment: MySQL + API + Caddy (automatic HTTPS from Let's Encrypt).
+#   1. point your domain's DNS A record at the server
+#   2. cp deploy/.env.prod.example deploy/.env.prod  and fill it in
+#   3. docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: growth
+      MYSQL_USER: growth
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      retries: 20
+    # not published: only the API can reach the database
+
+  api:
+    build: ../server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file: .env.prod
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: mysql://growth:${MYSQL_PASSWORD}@mysql:3306/growth
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  mysql-data:
+  caddy-data:

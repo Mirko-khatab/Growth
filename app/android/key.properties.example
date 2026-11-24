@@ -1,0 +1,7 @@
+# Copy to android/key.properties (git-ignored). Create the keystore once with:
+#   keytool -genkey -v -keystore android/growth-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias growth
+# Back up the .jks and these passwords: Google Play needs the same key for every update.
+storeFile=growth-release.jks
+storePassword=
+keyAlias=growth
+keyPassword=

@@ -1,3 +1,4 @@
+import { LIMITED_GRANTS } from './fakes';
 import type { Habit, HabitLog, Relapse, RelapseReason } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 import { dbDateToLocal } from '../src/core/dates';
@@ -76,7 +77,7 @@ function fakeRepo() {
   return { repo: repo as unknown as HabitsRepository, habits, logs, relapses, reasons };
 }
 
-function setup(plan: Entitlements = PLAN_MATRIX.free.grants) {
+function setup(plan: Entitlements = LIMITED_GRANTS) {
   const fake = fakeRepo();
   const users = { settings: async () => ({ timezone: 'Asia/Baghdad', reportingCurrency: 'USD' }) } as UsersRepository;
   const entitlements = { forUser: async () => ({ planId: 'x', entitlements: plan }) } as unknown as EntitlementsService;

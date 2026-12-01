@@ -14,6 +14,11 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Scaffold(
+      // opened from inside the app (guests choosing to sign in), so there's a way back
+      appBar: Navigator.of(context).canPop()
+          ? AppBar(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0)
+          : null,
+      extendBodyBehindAppBar: true,
       body: AmbientBackground(
         child: SafeArea(
           child: Center(

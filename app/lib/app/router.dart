@@ -5,9 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/domain/app_user.dart';
 import '../features/billing/admin_payments_screen.dart';
 import '../features/billing/paywall_screen.dart';
+import '../core/design_system/design_system.dart';
+import '../features/auth/presentation/account_gate.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/finance/presentation/budgets_screen.dart';
 import '../features/finance/presentation/finance_reports_screen.dart';
 import '../features/finance/presentation/finance_screen.dart';
@@ -56,20 +60,28 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (auth.isLoading || auth.hasError) return location == Routes.splash ? null : Routes.splash;
 
-      final signedIn = auth.valueOrNull != null;
-      final onPublic = Routes.publicRoutes.contains(location);
-      if (!signedIn) return onPublic ? null : Routes.login;
-      if (onPublic || location == Routes.splash) return Routes.today;
+      // No login wall: guests use the app straight away. Accounts must confirm their email first,
+      // since an unreachable address makes the account unrecoverable.
+      final user = auth.valueOrNull;
+      if (user != null && !user.emailVerified) return location == Routes.verifyEmail ? null : Routes.verifyEmail;
+      final leaving = location == Routes.splash || location == Routes.verifyEmail;
+      if (user != null && (leaving || Routes.authRoutes.contains(location))) return Routes.today;
+      if (user == null && leaving) return Routes.today;
       return null;
     },
     routes: [
       GoRoute(path: Routes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, __) => const RegisterScreen()),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?),
+      ),
+      GoRoute(path: Routes.verifyEmail, builder: (_, __) => const VerifyEmailScreen()),
       // full-screen pages outside the tab shell live on the root navigator by default
       GoRoute(
         path: Routes.goals,
-        builder: (_, __) => const GoalsScreen(),
+        builder: (_, __) => const AccountGate(fullScreen: true, child: GoalsScreen()),
         routes: [
           GoRoute(path: 'new', builder: (_, __) => const GoalEditorScreen()),
           GoRoute(
@@ -89,9 +101,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: Routes.inbox, builder: (_, __) => const InboxScreen()),
-      GoRoute(path: Routes.review, builder: (_, __) => const ReviewScreen()),
-      GoRoute(path: Routes.paywall, builder: (_, __) => const PaywallScreen()),
-      GoRoute(path: Routes.adminPayments, builder: (_, __) => const AdminPaymentsScreen()),
+      GoRoute(
+        path: Routes.review,
+        builder: (context, __) => AccountGate(
+          fullScreen: true,
+          message: context.l10n.accountRequiredReports,
+          child: const ReviewScreen(),
+        ),
+      ),
+      GoRoute(path: Routes.paywall, builder: (_, __) => const AccountGate(fullScreen: true, child: PaywallScreen())),
+      GoRoute(
+        path: Routes.adminPayments,
+        builder: (_, __) => const AccountGate(fullScreen: true, child: AdminPaymentsScreen()),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(shell: shell),
         branches: [
@@ -128,7 +150,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.finance,
-                builder: (_, __) => const FinanceScreen(),
+                builder: (_, __) => const AccountGate(child: FinanceScreen()),
                 routes: [
                   GoRoute(
                       path: 'transactions',
@@ -149,7 +171,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.gym,
-                builder: (_, __) => const GymScreen(),
+                builder: (_, __) => const AccountGate(child: GymScreen()),
                 routes: [
                   GoRoute(
                     path: 'programs',

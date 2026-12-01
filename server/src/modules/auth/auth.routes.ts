@@ -4,7 +4,15 @@ import rateLimit from 'express-rate-limit';
 import { AppError, ErrorCode } from '../../core/errors';
 import { created, handle, ok } from '../../core/http';
 import { toUserDto } from '../users/user.dto';
-import { LoginBody, RefreshBody, RegisterBody, SocialBody } from './auth.schemas';
+import {
+  ForgotPasswordBody,
+  LoginBody,
+  RefreshBody,
+  RegisterBody,
+  ResetPasswordBody,
+  SocialBody,
+  VerifyEmailBody,
+} from './auth.schemas';
 import { currentUserId, requireAuth } from './auth.middleware';
 import type { AuthService } from './auth.service';
 import { SOCIAL_PROVIDERS, isSocialEnabled } from './social';
@@ -66,6 +74,40 @@ export function authRoutes(auth: AuthService): Router {
     handle({ body: RefreshBody }, async (req, res) => {
       await auth.logout(req.valid.body.refreshToken);
       res.status(204).end();
+    }),
+  );
+
+  /** Emails a new 6-digit code; `sent: false` inside the 1-minute cooldown or when already verified. */
+  router.post(
+    '/verify-email/send',
+    requireAuth,
+    handle({}, async (req, res) => {
+      ok(res, await auth.sendVerification(currentUserId(req)));
+    }),
+  );
+
+  router.post(
+    '/verify-email',
+    requireAuth,
+    handle({ body: VerifyEmailBody }, async (req, res) => {
+      ok(res, { user: toUserDto(await auth.verifyEmail(currentUserId(req), req.valid.body.code)) });
+    }),
+  );
+
+  /** Always 204 — never reveals whether the email has an account. */
+  router.post(
+    '/password/forgot',
+    handle({ body: ForgotPasswordBody }, async (req, res) => {
+      await auth.requestPasswordReset(req.valid.body.email);
+      res.status(204).end();
+    }),
+  );
+
+  router.post(
+    '/password/reset',
+    handle({ body: ResetPasswordBody }, async (req, res) => {
+      const { user, tokens } = await auth.resetPassword(req.valid.body, req.header('user-agent') ?? null);
+      ok(res, { user: toUserDto(user), ...tokens });
     }),
   );
 

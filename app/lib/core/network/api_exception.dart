@@ -9,6 +9,8 @@ enum ApiErrorCode {
   tokenExpired('TOKEN_EXPIRED'),
   invalidCredentials('INVALID_CREDENTIALS'),
   emailTaken('EMAIL_TAKEN'),
+  invalidCode('INVALID_CODE'), // wrong / expired emailed code
+  emailNotVerified('EMAIL_NOT_VERIFIED'),
   forbidden('FORBIDDEN'),
   featureLocked('FEATURE_LOCKED'),
   limitReached('LIMIT_REACHED'),

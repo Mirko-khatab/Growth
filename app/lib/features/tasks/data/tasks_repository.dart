@@ -1,46 +1,122 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../core/network/api_client.dart';
+import '../../../core/local/local_store.dart';
+import '../../../core/utils/dates.dart';
+import '../../../core/utils/local_dates.dart';
 import '../domain/task.dart';
+import '../domain/task_logic.dart';
 
+/// Tasks live on the phone (works offline and without an account) and sync in the background.
+/// Linked milestone goals are recomputed by the server when the completion syncs.
 class TasksRepository {
-  TasksRepository(this._api);
+  TasksRepository(this._store, {String Function()? today}) : _today = today ?? Dates.today;
 
-  final ApiClient _api;
+  final LocalStore _store;
+  final String Function() _today;
   static const _uuid = Uuid();
 
-  List<TaskItem> _list(List<dynamic> data) => data.map((e) => TaskItem.fromJson(e as Map<String, dynamic>)).toList();
+  Iterable<Map<String, dynamic>> get _rows => _store.all(LocalTables.tasks);
 
+  Set<String> get _completions => _store.all(LocalTables.taskCompletions).map((c) => completionKey(c['taskId'] as String, c['date'] as String)).toSet();
+
+  /// task ids that were ever completed (a one-off is done once, whatever the day)
+  Set<String> get _everCompleted => _store.all(LocalTables.taskCompletions).map((c) => c['taskId'] as String).toSet();
+
+  TaskItem _item(Map<String, dynamic> row, {bool done = false, bool overdue = false}) =>
+      TaskItem.fromJson({...row, 'done': done, 'overdue': overdue});
+
+  int _sortOrder(TaskItem t) => (_store.get(LocalTables.tasks, t.id)?['sortOrder'] as int?) ?? 0;
+
+  /// Everything due on [date]; on today, unfinished one-offs from earlier days come along as overdue.
   Future<List<TaskItem>> day(String date) async {
-    final data = await _api.get<Map<String, dynamic>>('/tasks/day', query: {'date': date});
-    return _list(data['tasks'] as List<dynamic>);
+    final isToday = date == _today();
+    final completions = _completions;
+    final everCompleted = _everCompleted;
+    final tasks = <TaskItem>[];
+    for (final row in _rows) {
+      final t = _item(row);
+      if (t.recurrence.isRecurring) {
+        if (taskOccursOn(t, date)) tasks.add(_item(row, done: completions.contains(completionKey(t.id, date))));
+      } else if (t.dueDate == date) {
+        tasks.add(_item(row, done: everCompleted.contains(t.id)));
+      } else if (isToday && t.dueDate != null && t.dueDate!.compareTo(date) < 0 && !everCompleted.contains(t.id)) {
+        tasks.add(_item(row, overdue: true));
+      }
+    }
+    return tasks..sort((a, b) => compareForDay(a, b, sortOrder: _sortOrder));
   }
 
-  Future<List<TaskItem>> inbox() async => _list(await _api.get<List<dynamic>>('/tasks/inbox'));
-
-  Future<List<DaySummary>> summary(String from, String to) async {
-    final data = await _api.get<Map<String, dynamic>>('/tasks/summary', query: {'from': from, 'to': to});
-    return (data['days'] as List<dynamic>).map((e) => DaySummary.fromJson(e as Map<String, dynamic>)).toList();
+  /// Undated, unfinished one-offs; newest first (ids are time-ordered UUIDv7).
+  Future<List<TaskItem>> inbox() async {
+    final everCompleted = _everCompleted;
+    final rows = _rows
+        .where((r) => r['dueDate'] == null && (r['recurrence'] as Map)['type'] == 'none' && !everCompleted.contains(r['id']))
+        .toList()
+      ..sort((a, b) {
+        final byOrder = ((a['sortOrder'] as int?) ?? 0) - ((b['sortOrder'] as int?) ?? 0);
+        return byOrder != 0 ? byOrder : (b['id'] as String).compareTo(a['id'] as String);
+      });
+    return rows.map(_item).toList();
   }
 
-  Future<TaskItem> create(TaskDraft draft) async =>
-      TaskItem.fromJson(await _api.post<Map<String, dynamic>>('/tasks', body: {'id': _uuid.v7(), ...draft.toJson()}));
+  Future<List<DaySummary>> summary(String from, String to) async =>
+      summarize(_rows.map(_item), _completions, from, to);
 
-  Future<TaskItem> update(String id, TaskDraft draft) async =>
-      TaskItem.fromJson(await _api.patch<Map<String, dynamic>>('/tasks/$id', body: draft.toJson()));
+  Map<String, dynamic> _row(String id, TaskDraft draft, {int sortOrder = 0}) {
+    final json = draft.toJson();
+    return {'id': id, ...json, 'sortOrder': sortOrder};
+  }
 
-  Future<void> delete(String id) => _api.delete<void>('/tasks/$id');
+  void _validate(TaskDraft draft) {
+    if (draft.recurrence.isRecurring && draft.dueDate == null) {
+      throw ArgumentError('Recurring tasks need a start date');
+    }
+    if (draft.endDate != null && draft.dueDate != null && LocalDates.daysBetween(draft.dueDate!, draft.endDate!) < 0) {
+      throw ArgumentError('End date is before the start date');
+    }
+  }
+
+  Future<TaskItem> create(TaskDraft draft) async {
+    _validate(draft);
+    final row = _row(_uuid.v7(), draft);
+    await _store.put(LocalTables.tasks, row);
+    return _item(row);
+  }
+
+  Future<TaskItem> update(String id, TaskDraft draft) async {
+    final existing = _store.get(LocalTables.tasks, id);
+    if (existing == null) throw StateError('task not found');
+    _validate(draft);
+    final row = _row(id, draft, sortOrder: (existing['sortOrder'] as int?) ?? 0);
+    await _store.put(LocalTables.tasks, row);
+    return _item(row);
+  }
+
+  Future<void> delete(String id) => _store.delete(LocalTables.tasks, id);
 
   Future<CompletionResult> setDone(String id, String date, {required bool done}) async {
-    final path = '/tasks/$id/completions/$date';
-    final data = done ? await _api.put<Map<String, dynamic>>(path) : await _api.delete<Map<String, dynamic>>(path);
-    return (
-      task: TaskItem.fromJson(data['task'] as Map<String, dynamic>),
-      goalCompleted: data['goalCompleted'] as bool? ?? false,
-      goalId: (data['goal'] as Map<String, dynamic>?)?['id'] as String?,
-    );
+    final row = _store.get(LocalTables.tasks, id);
+    if (row == null) throw StateError('task not found');
+    final key = completionKey(id, date);
+    if (done) {
+      if (_store.get(LocalTables.taskCompletions, key) == null) {
+        await _store.put(LocalTables.taskCompletions, {'id': _uuid.v7(), 'taskId': id, 'date': date});
+      }
+    } else {
+      await _store.delete(LocalTables.taskCompletions, key);
+      // a one-off may have been completed on another day (e.g. ticked off from the inbox)
+      final task = _item(row);
+      if (!task.recurrence.isRecurring) {
+        for (final c in _store.all(LocalTables.taskCompletions).where((c) => c['taskId'] == id).toList()) {
+          await _store.delete(LocalTables.taskCompletions, completionKey(id, c['date'] as String));
+        }
+      }
+    }
+    final task = _item(row, done: done);
+    // milestone goals are recomputed on the server when this syncs; the goal screen refreshes then
+    return (task: task, goalCompleted: false, goalId: task.goalId);
   }
 }
 
-final tasksRepositoryProvider = Provider<TasksRepository>((ref) => TasksRepository(ref.watch(apiClientProvider)));
+final tasksRepositoryProvider = Provider<TasksRepository>((ref) => TasksRepository(ref.watch(localStoreProvider)));

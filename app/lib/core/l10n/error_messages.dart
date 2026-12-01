@@ -8,6 +8,7 @@ String localizedError(AppLocalizations l10n, Object error) {
     ApiErrorCode.network => l10n.errorNetwork,
     ApiErrorCode.invalidCredentials => l10n.errorInvalidCredentials,
     ApiErrorCode.emailTaken => l10n.errorEmailTaken,
+    ApiErrorCode.invalidCode => l10n.errorInvalidCode,
     ApiErrorCode.unauthenticated || ApiErrorCode.tokenExpired => l10n.errorSessionExpired,
     ApiErrorCode.limitReached => l10n.errorLimitReached,
     ApiErrorCode.featureLocked => l10n.errorFeatureLocked,

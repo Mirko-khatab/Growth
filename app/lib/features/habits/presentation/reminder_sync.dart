@@ -7,7 +7,7 @@ import '../../../app/routes.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/auth_controller.dart';
+import '../../../core/device/device_timezone.dart';
 import '../data/habits_repository.dart';
 import '../domain/habit.dart';
 import 'habits_providers.dart';
@@ -15,11 +15,14 @@ import 'habits_providers.dart';
 typedef Quote = ({String text, String audience});
 
 /// Localized motivational quotes, cached for the session.
+/// Public endpoint, so guests get them too; offline the reminders fall back to the user's own "why".
 final quotesProvider = FutureProvider<List<Quote>>((ref) async {
   ref.watch(effectiveLocaleProvider);
-  final user = await ref.watch(authControllerProvider.future);
-  if (user == null) return const [];
-  return ref.read(habitsRepositoryProvider).quotes();
+  try {
+    return await ref.read(habitsRepositoryProvider).quotes();
+  } catch (_) {
+    return const [];
+  }
 });
 
 /// iOS keeps at most 64 pending notifications; stay safely under it.
@@ -85,13 +88,13 @@ int _projectedCleanDays(Habit habit, DateTime at) {
 final reminderSyncProvider = Provider<void>((ref) {
   final habits = ref.watch(habitsControllerProvider).valueOrNull;
   final quotes = ref.watch(quotesProvider).valueOrNull ?? const [];
-  final user = ref.watch(authControllerProvider).valueOrNull;
   final locale = ref.watch(effectiveLocaleProvider);
-  if (habits == null || user == null) return;
+  if (habits == null) return;
 
   final service = ref.read(notificationServiceProvider);
   final l10n = lookupAppLocalizations(locale);
-  final location = NotificationService.location(user.timezone);
+  // reminders fire on the phone's clock, wherever the user is right now
+  final location = NotificationService.location(ref.watch(deviceTimezoneProvider));
   final plan = planReminders(habits: habits, quotes: quotes, l10n: l10n, now: tz.TZDateTime.now(location));
 
   service.replaceAll(plan, channelName: l10n.notifChannelName, channelDescription: l10n.notifChannelDescription);

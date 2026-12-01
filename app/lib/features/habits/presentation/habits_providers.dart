@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/utils/dates.dart';
-import '../../auth/presentation/auth_controller.dart';
+import '../../../core/local/local_store.dart';
 import '../data/habits_repository.dart';
 import '../domain/habit.dart';
 import '../domain/relapse.dart';
@@ -13,10 +13,11 @@ class HabitsController extends AsyncNotifier<List<Habit>> {
   HabitsRepository get _repo => ref.read(habitsRepositoryProvider);
 
   @override
-  Future<List<Habit>> build() async {
-    // re-fetch on sign-in / sign-out
-    final user = await ref.watch(authControllerProvider.future);
-    if (user == null) return [];
+  Future<List<Habit>> build() {
+    // habits live on the phone; recompute when a sync brings in changes from another device
+    for (final t in const [LocalTables.habits, LocalTables.habitLogs, LocalTables.relapses]) {
+      ref.watch(localTableProvider(t));
+    }
     return _repo.list();
   }
 
@@ -33,13 +34,13 @@ class HabitsController extends AsyncNotifier<List<Habit>> {
   }
 
   Future<Habit> save(String id, HabitDraft draft) async {
-    final habit = await _repo.update(id, draft.toJson(includeKind: false));
+    final habit = await _repo.update(id, draft);
     _replace(habit);
     return habit;
   }
 
   Future<void> archive(String id) async {
-    await _repo.update(id, {'archived': true});
+    await _repo.archive(id);
     state = AsyncData(_current.where((h) => h.id != id).toList());
   }
 
@@ -119,7 +120,9 @@ final relapseReportProvider = FutureProvider.autoDispose.family<RelapseReport, S
 class RelapseReasonsController extends AsyncNotifier<List<RelapseReason>> {
   @override
   Future<List<RelapseReason>> build() async {
-    ref.watch(effectiveLocaleProvider);
+    ref
+      ..watch(effectiveLocaleProvider)
+      ..watch(localTableProvider(LocalTables.relapseReasons));
     return ref.read(habitsRepositoryProvider).reasons();
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/design_system/theme.dart';
 import '../core/l10n/kurdish_localizations.dart';
 import '../core/l10n/locale_controller.dart';
+import '../core/sync/sync_coordinator.dart';
 import '../core/theme/theme_mode_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'brand.dart';
@@ -16,6 +17,8 @@ class GrowthApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // background sync lives as long as the app
+    ref.watch(syncCoordinatorProvider);
     return MaterialApp.router(
       title: Brand.appName,
       debugShowCheckedModeBanner: false,

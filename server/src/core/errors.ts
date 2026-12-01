@@ -8,6 +8,9 @@ export const ErrorCode = {
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   EMAIL_TAKEN: 'EMAIL_TAKEN',
+  /** wrong, expired or used-up one-time email code */
+  INVALID_CODE: 'INVALID_CODE',
+  EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
   FORBIDDEN: 'FORBIDDEN',
   FEATURE_LOCKED: 'FEATURE_LOCKED',
   LIMIT_REACHED: 'LIMIT_REACHED',
@@ -32,6 +35,10 @@ export class AppError extends Error {
 
   static badRequest(details?: unknown) {
     return new AppError(ErrorCode.VALIDATION_FAILED, 400, 'Validation failed', details);
+  }
+  /** a 400 that carries its own specific code, e.g. INVALID_CODE */
+  static badRequestCode(code: ErrorCode) {
+    return new AppError(code, 400);
   }
   static unauthenticated(code: ErrorCode = ErrorCode.UNAUTHENTICATED) {
     return new AppError(code, 401);

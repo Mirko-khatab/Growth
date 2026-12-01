@@ -36,6 +36,8 @@ import { motivationRoutes } from './modules/motivation/motivation.routes';
 import { createReportsService, reportsRoutes, type ReportsService } from './modules/reports/reports.routes';
 import { reviewsRoutes } from './modules/reviews/reviews.routes';
 import { createReviewsService, type ReviewsService } from './modules/reviews/reviews.service';
+import { syncRoutes } from './modules/sync/sync.routes';
+import { createSyncService, type SyncService } from './modules/sync/sync.service';
 import { createTasksRepository } from './modules/tasks/tasks.repository';
 import { tasksRoutes } from './modules/tasks/tasks.routes';
 import { createTasksService, type TasksService } from './modules/tasks/tasks.service';
@@ -62,6 +64,7 @@ export interface AppDeps {
   reviews: ReviewsService;
   exporter: ExportService;
   billing: BillingService;
+  sync: SyncService;
 }
 
 /** Composition root: the one place concrete repositories are wired into services. */
@@ -95,6 +98,7 @@ export function defaultDeps(): AppDeps {
     reviews: createReviewsService({ users, habits, tasks, financeReports, gym, nutrition, journal }),
     exporter: createExportService(),
     billing: createBillingService({ repo: createBillingRepository() }),
+    sync: createSyncService({ goals }),
   };
 }
 
@@ -107,6 +111,8 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS === '*' ? true : env.CORS_ORIGINS.split(',') }));
+  // a first sync uploads everything a guest created on the phone
+  app.use('/v1/sync', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '1mb' }));
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/health' } }));
   app.use(localeMiddleware);
@@ -128,6 +134,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   v1.use('/nutrition', nutritionRoutes(deps.nutrition));
   v1.use('/export', exportRoutes(deps.exporter, deps.entitlements));
   v1.use('/billing', billingRoutes(deps.billing));
+  v1.use('/sync', syncRoutes(deps.sync));
   v1.use('/admin', adminRoutes(deps.billing));
   v1.use(reviewsRoutes(deps.reviews)); // /dashboard, /reviews
   app.use('/v1', v1);

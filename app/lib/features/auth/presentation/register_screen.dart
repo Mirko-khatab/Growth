@@ -95,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               GradientButton(label: l10n.authRegister, loading: _loading, onPressed: _submit),
               Space.gapMd,
               const SocialButtons(),
-              TextButton(onPressed: () => context.go(Routes.login), child: Text(l10n.authHaveAccount)),
+              TextButton(onPressed: () => context.pushReplacement(Routes.login), child: Text(l10n.authHaveAccount)),
             ],
           ),
         ),

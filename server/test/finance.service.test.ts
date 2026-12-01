@@ -1,3 +1,4 @@
+import { LIMITED_GRANTS } from './fakes';
 import { Prisma, type ExchangeRate, type FinanceCategory, type Transaction, type Wallet } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 import type { EntitlementsService } from '../src/entitlements/entitlements.service';
@@ -63,7 +64,7 @@ function fakeRepo() {
   return { repo: repo as unknown as FinanceRepository, wallets, txs, rates };
 }
 
-function setup(plan = PLAN_MATRIX.free.grants) {
+function setup(plan = LIMITED_GRANTS) {
   const fake = fakeRepo();
   const service = createFinanceService({
     repo: fake.repo,

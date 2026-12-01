@@ -1,3 +1,4 @@
+import { LIMITED_GRANTS } from './fakes';
 import { Prisma, type Food, type FoodLog } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 import type { EntitlementsService } from '../src/entitlements/entitlements.service';
@@ -88,7 +89,7 @@ describe('nutrition service', () => {
   });
 
   it('hides protein / carbs / fat on the free plan but keeps calories', async () => {
-    const { service } = setup(PLAN_MATRIX.free.grants);
+    const { service } = setup(LIMITED_GRANTS);
     await service.log(USER, { date: '2026-11-26', meal: 'breakfast', foodId: EGG, servings: 2 }, 'en');
     const day = await service.day(USER, '2026-11-26');
     expect(day.macrosLocked).toBe(true);

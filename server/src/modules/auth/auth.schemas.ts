@@ -28,6 +28,18 @@ export const SocialBody = z.object({
   timezone: z.string().max(64).default('Asia/Baghdad'),
 });
 
+const Code = z.string().trim().regex(/^\d{6}$/, 'Must be 6 digits');
+
+export const VerifyEmailBody = z.object({ code: Code });
+
+export const ForgotPasswordBody = z.object({ email: z.string().trim().toLowerCase().email() });
+
+export const ResetPasswordBody = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  code: Code,
+  password: z.string().min(8).max(128),
+});
+
 export type SocialInput = z.infer<typeof SocialBody>;
 export type RegisterInput = z.infer<typeof RegisterBody>;
 export type LoginInput = z.infer<typeof LoginBody>;

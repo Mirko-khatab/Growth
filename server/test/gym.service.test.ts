@@ -1,3 +1,4 @@
+import { LIMITED_GRANTS } from './fakes';
 import { Prisma, type Exercise } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 import type { EntitlementsService } from '../src/entitlements/entitlements.service';
@@ -156,7 +157,7 @@ describe('gym service — sets & records', () => {
   });
 
   it('hides suggestions on the free plan', async () => {
-    const { service } = setup(PLAN_MATRIX.free.grants);
+    const { service } = setup(LIMITED_GRANTS);
     const s = await service.startSession(USER, { id: id(5) }, 'en');
     await service.logSet(USER, s.id, id(50), lift(BENCH, 0, 60, 10));
     const view = await service.getSession(USER, s.id, 'en');

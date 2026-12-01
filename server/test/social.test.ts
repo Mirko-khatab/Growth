@@ -38,15 +38,30 @@ describe('Google / Apple sign-in', () => {
     expect(repo.users).toHaveLength(1);
   });
 
-  it('links to an existing email/password account when the provider verified the same email', async () => {
+  it('links to an existing verified email/password account when the provider verified the same email', async () => {
     const { app, repo, social } = setup();
     const reg = await request(app)
       .post('/v1/auth/register')
       .send({ email: 'me@gmail.com', password: 'super-secret', displayName: 'Me' });
+    repo.users[0]!.emailVerifiedAt = new Date();
     const res = await social('google:sub-2:me@gmail.com');
     expect(res.status).toBe(200);
     expect(res.body.data.user).toMatchObject({ id: reg.body.data.user.id, displayName: 'Me', hasPassword: true });
     expect(repo.identities).toHaveLength(1);
+  });
+
+  it('drops the password of an unverified account it links to (someone else may have registered that email)', async () => {
+    const { app, repo, social } = setup();
+    const reg = await request(app)
+      .post('/v1/auth/register')
+      .send({ email: 'victim@gmail.com', password: 'attacker-pw', displayName: 'X' });
+    const res = await social('google:sub-5:victim@gmail.com');
+    expect(res.status).toBe(200);
+    expect(res.body.data.user).toMatchObject({ id: reg.body.data.user.id, hasPassword: false, emailVerified: true });
+    // the squatter's session is gone and their password no longer works
+    expect(repo.tokens.filter((t) => t.userId === reg.body.data.user.id && !t.revokedAt)).toHaveLength(1);
+    const login = await request(app).post('/v1/auth/login').send({ email: 'victim@gmail.com', password: 'attacker-pw' });
+    expect(login.status).toBe(401);
   });
 
   it('refuses a first sign-in without a verified email', async () => {

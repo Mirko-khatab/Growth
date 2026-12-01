@@ -96,7 +96,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
     final c = context.colors;
     final l10n = context.l10n;
     final fmt = ref.fmt(context);
-    final canRepeat = (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.none).can(Feature.tasksRecurring);
+    final canRepeat = (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.guest).can(Feature.tasksRecurring);
     final goals = ref.watch(goalsProvider(GoalStatus.active)).valueOrNull ?? const <Goal>[];
     final firstWeekday = firstWeekdayFor(Localizations.localeOf(context).languageCode);
 

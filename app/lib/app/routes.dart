@@ -3,6 +3,8 @@ abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
   static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const verifyEmail = '/verify-email';
 
   static const today = '/today';
   static const habits = '/habits';
@@ -43,5 +45,6 @@ abstract final class Routes {
   static const nutritionPlan = '/gym/nutrition/plan';
   static const nutritionWeight = '/gym/nutrition/weight';
 
-  static const publicRoutes = {login, register};
+  /// sign-in pages: a signed-in user is sent on from these
+  static const authRoutes = {login, register, forgotPassword};
 }

@@ -77,7 +77,7 @@ class _TargetsSheetState extends ConsumerState<_TargetsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final macros = (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.none).can(Feature.nutritionMacros);
+    final macros = (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.guest).can(Feature.nutritionMacros);
 
     Widget field(String key, String label, {bool required = true, bool enabled = true}) => TextFormField(
           controller: _c[key],

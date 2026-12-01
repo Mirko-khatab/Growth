@@ -40,19 +40,21 @@ const off: FeatureGrant = { enabled: false, limit: null };
 const upTo = (limit: number): FeatureGrant => ({ enabled: true, limit });
 
 export const PLAN_MATRIX: Record<PlanId, { name: string; grants: Entitlements }> = {
+  // Free has every feature: free users unlock reports / exports by watching a rewarded ad (in the app),
+  // and Pro removes the ads. The matrix stays so a plan can still be limited later.
   free: {
     name: 'Free',
     grants: {
-      'habits.max': upTo(3),
-      'tasks.recurring': off,
-      'goals.max': upTo(2),
-      'finance.wallets.max': upTo(2),
+      'habits.max': unlimited,
+      'tasks.recurring': on,
+      'goals.max': unlimited,
+      'finance.wallets.max': unlimited,
       'finance.multi_currency': on,
-      'finance.budgets': off,
-      'gym.progression': off,
-      'nutrition.macros': off,
-      'reports.advanced': off,
-      'export.data': off,
+      'finance.budgets': on,
+      'gym.progression': on,
+      'nutrition.macros': on,
+      'reports.advanced': on,
+      'export.data': on,
     },
   },
   pro: {

@@ -17,6 +17,11 @@ const EnvSchema = z.object({
   /** the iOS bundle id (app.growth), plus a Services ID if web sign-in is added */
   APPLE_CLIENT_IDS: z.string().optional(),
 
+  // ── email (verification / password-reset codes) — unset key = codes are only logged ──
+  RESEND_API_KEY: z.string().optional(),
+  /** a sender on a domain verified in Resend */
+  MAIL_FROM: z.string().default('Growth <no-reply@mirkokawa.dev>'),
+
   // ── billing (all optional: a method only appears in the app once configured) ──
   /** shared secret RevenueCat sends in the Authorization header of its webhooks */
   REVENUECAT_WEBHOOK_AUTH: z.string().min(16).optional(),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../../core/entitlements/entitlement_gate.dart';
@@ -48,13 +49,17 @@ class SettingsScreen extends ConsumerWidget {
                       children: [
                         Text(user.displayName, style: context.text.titleMedium),
                         Text(user.email, style: context.text.bodySmall, textDirection: TextDirection.ltr),
+                        Space.gapXs,
+                        const SyncStatusLine(),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+          )
+        else
+          const SliverToBoxAdapter(child: _GuestCard()),
         const SliverToBoxAdapter(child: Space.gapMd),
         SliverToBoxAdapter(
           child: GlassCard(
@@ -150,6 +155,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         const SliverToBoxAdapter(child: Space.gapXxl),
+        if (user != null) ...[
         SliverToBoxAdapter(
           child: GlassCard(
             onTap: () => ref.read(authControllerProvider.notifier).logout(),
@@ -171,7 +177,71 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        ],
       ],
+    );
+  }
+}
+
+/// Shown instead of the profile while using the app without an account.
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GlassCard(
+      tinted: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.phone_iphone_rounded, color: context.colors.primary),
+              Space.gapMd,
+              Expanded(child: Text(l10n.guestTitle, style: context.text.titleMedium)),
+            ],
+          ),
+          Space.gapSm,
+          Text(l10n.guestBody, style: context.text.bodySmall),
+          Space.gapLg,
+          GradientButton(label: l10n.accountCreateFree, onPressed: () => context.push(Routes.register)),
+          TextButton(onPressed: () => context.push(Routes.login), child: Text(l10n.accountHaveOne)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Backed up" / "Offline — …" under the profile.
+class SyncStatusLine extends ConsumerWidget {
+  const SyncStatusLine({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final c = context.colors;
+    final verified = ref.watch(authControllerProvider.select((a) => a.valueOrNull?.emailVerified ?? false));
+    final engine = ref.watch(syncEngineProvider);
+    return ValueListenableBuilder<SyncStatus>(
+      valueListenable: engine.status,
+      builder: (context, status, _) {
+        final (icon, text, color) = !verified
+            ? (Icons.mark_email_unread_outlined, l10n.syncNotVerified, c.onBgMuted)
+            : switch (status) {
+                SyncStatus.idle => (Icons.cloud_done_outlined, l10n.syncSynced, c.primary),
+                SyncStatus.syncing => (Icons.cloud_sync_outlined, l10n.syncSyncing, c.onBgMuted),
+                SyncStatus.offline => (Icons.cloud_off_outlined, l10n.syncOffline, c.onBgMuted),
+                SyncStatus.error => (Icons.sync_problem_outlined, l10n.syncError, c.danger),
+              };
+        return Row(
+          children: [
+            Icon(icon, size: 14, color: color),
+            Space.gapXs,
+            Flexible(child: Text(text, style: context.text.labelSmall?.copyWith(color: color))),
+          ],
+        );
+      },
     );
   }
 }

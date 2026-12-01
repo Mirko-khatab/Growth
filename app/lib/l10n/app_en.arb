@@ -917,5 +917,46 @@
   "deleteAccountConfirm": "Delete permanently",
   "authOr": "or",
   "authContinueGoogle": "Continue with Google",
-  "authContinueApple": "Continue with Apple"
+  "authContinueApple": "Continue with Apple",
+  "guestTitle": "You're using Growth without an account",
+  "guestBody": "Everything is saved on this phone. Create a free account to back it up and use it on your other devices.",
+  "accountCreateFree": "Create a free account",
+  "accountHaveOne": "I already have an account",
+  "accountRequiredBody": "This part of Growth needs an account. Everything you've already added on this phone comes with you.",
+  "accountRequiredReports": "Reports are prepared online, so they need an account and an internet connection.",
+  "verifyTitle": "Check your email",
+  "verifyBody": "We sent a 6-digit code to {email}. Enter it to confirm this is your address — it's how you'll recover your data later.",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyCode": "6-digit code",
+  "verifyConfirm": "Confirm",
+  "verifyResend": "Send a new code",
+  "verifyResent": "A new code is on its way. Check your spam folder too.",
+  "verifyWait": "Please wait a minute before asking for another code.",
+  "verifyWrongEmail": "Wrong email? Sign out and start again",
+  "errorInvalidCode": "That code is wrong or has expired. Ask for a new one.",
+  "authForgot": "Forgot password?",
+  "resetTitle": "Reset your password",
+  "resetIntro": "Enter your email and we'll send you a code.",
+  "resetSendCode": "Send code",
+  "resetCodeSent": "If {email} has an account, a code is on its way.",
+  "@resetCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetNewPassword": "New password",
+  "resetSave": "Set new password",
+  "syncSynced": "Backed up",
+  "syncSyncing": "Backing up…",
+  "syncOffline": "Offline — changes will back up when you're online",
+  "syncError": "Couldn't back up — will try again",
+  "syncNotVerified": "Confirm your email to start backing up"
 }

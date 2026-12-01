@@ -85,11 +85,25 @@ class _AuthInterceptor extends QueuedInterceptor {
 
   static const _retriedFlag = 'retried';
 
+  /// Auth calls made without a session. Others under /auth (verify email, delete account) need the token.
+  static const _publicAuthPaths = {
+    '/auth/login',
+    '/auth/register',
+    '/auth/social',
+    '/auth/providers',
+    '/auth/refresh',
+    '/auth/logout',
+    '/auth/password/forgot',
+    '/auth/password/reset',
+  };
+
+  static bool _isPublic(String path) => _publicAuthPaths.contains(path);
+
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     options.headers['Accept-Language'] = localeCode();
     final current = await tokens.read();
-    if (current != null && !options.path.startsWith('/auth/')) {
+    if (current != null && !_isPublic(options.path)) {
       options.headers['Authorization'] = 'Bearer ${current.accessToken}';
     }
     handler.next(options);
@@ -97,7 +111,7 @@ class _AuthInterceptor extends QueuedInterceptor {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
-    final isAuthCall = err.requestOptions.path.startsWith('/auth/');
+    final isAuthCall = _isPublic(err.requestOptions.path);
     final alreadyRetried = err.requestOptions.extra[_retriedFlag] == true;
     if (err.response?.statusCode != 401 || isAuthCall || alreadyRetried) {
       return handler.next(err);

@@ -1,8 +1,9 @@
+import { LIMITED_GRANTS } from '../../test/fakes';
 import { describe, expect, it } from 'vitest';
 import { PLAN_MATRIX } from './features';
 import { assertFeature, assertWithinLimit, resolveEntitlements } from './resolve';
 
-const freeRows = Object.entries(PLAN_MATRIX.free.grants).map(([featureKey, g]) => ({ featureKey, ...g }));
+const freeRows = Object.entries(LIMITED_GRANTS).map(([featureKey, g]) => ({ featureKey, ...g }));
 
 describe('entitlements', () => {
   it('resolves DB rows and defaults missing keys to off', () => {

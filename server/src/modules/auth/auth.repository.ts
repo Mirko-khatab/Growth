@@ -1,4 +1,4 @@
-import type { RefreshToken, User } from '@prisma/client';
+import type { EmailCode, RefreshToken, User } from '@prisma/client';
 import { db, type Db } from '../../core/db';
 
 export interface NewUser {
@@ -8,6 +8,8 @@ export interface NewUser {
   displayName: string;
   locale: string;
   timezone: string;
+  /** set right away when Google / Apple already verified the address */
+  emailVerifiedAt?: Date | null;
 }
 
 export interface NewRefreshToken {
@@ -32,6 +34,27 @@ export interface AuthRepository {
   createRefreshToken(data: NewRefreshToken): Promise<void>;
   revokeRefreshToken(id: string, at: Date): Promise<void>;
   revokeFamily(familyId: string, at: Date): Promise<void>;
+  /** signs the user out everywhere (after a password reset) */
+  revokeAllForUser(userId: string, at: Date): Promise<void>;
+  markEmailVerified(userId: string, at: Date): Promise<User>;
+  setPasswordHash(userId: string, passwordHash: string | null): Promise<void>;
+
+  createEmailCode(data: NewEmailCode): Promise<void>;
+  /** the newest code of this purpose that is neither used nor expired */
+  findActiveEmailCode(userId: string, purpose: string, at: Date): Promise<EmailCode | null>;
+  /** when the last code of this purpose was sent (for the resend cooldown) */
+  lastEmailCodeAt(userId: string, purpose: string): Promise<Date | null>;
+  incrementCodeAttempts(id: string): Promise<void>;
+  /** marks every open code of this purpose used, so only one code is ever live */
+  consumeEmailCodes(userId: string, purpose: string, at: Date): Promise<void>;
+}
+
+export interface NewEmailCode {
+  id: string;
+  userId: string;
+  purpose: string;
+  codeHash: string;
+  expiresAt: Date;
 }
 
 export function createAuthRepository(prisma: Db = db): AuthRepository {
@@ -61,6 +84,29 @@ export function createAuthRepository(prisma: Db = db): AuthRepository {
     },
     revokeFamily: async (familyId, at) => {
       await prisma.refreshToken.updateMany({ where: { familyId, revokedAt: null }, data: { revokedAt: at } });
+    },
+    revokeAllForUser: async (userId, at) => {
+      await prisma.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: at } });
+    },
+    markEmailVerified: (userId, at) => prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: at } }),
+    setPasswordHash: async (userId, passwordHash) => {
+      await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+    },
+    createEmailCode: async (data) => {
+      await prisma.emailCode.create({ data });
+    },
+    findActiveEmailCode: (userId, purpose, at) =>
+      prisma.emailCode.findFirst({
+        where: { userId, purpose, consumedAt: null, expiresAt: { gt: at } },
+        orderBy: { createdAt: 'desc' },
+      }),
+    lastEmailCodeAt: async (userId, purpose) =>
+      (await prisma.emailCode.findFirst({ where: { userId, purpose }, orderBy: { createdAt: 'desc' } }))?.createdAt ?? null,
+    incrementCodeAttempts: async (id) => {
+      await prisma.emailCode.update({ where: { id }, data: { attempts: { increment: 1 } } });
+    },
+    consumeEmailCodes: async (userId, purpose, at) => {
+      await prisma.emailCode.updateMany({ where: { userId, purpose, consumedAt: null }, data: { consumedAt: at } });
     },
   };
 }

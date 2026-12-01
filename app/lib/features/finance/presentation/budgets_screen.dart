@@ -24,7 +24,7 @@ class BudgetsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.finBudgets)),
-      floatingActionButton: (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.none).can(Feature.budgets)
+      floatingActionButton: (ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.guest).can(Feature.budgets)
           ? FloatingActionButton.extended(
               onPressed: () => _setBudget(context, ref),
               icon: const Icon(Icons.add_rounded),

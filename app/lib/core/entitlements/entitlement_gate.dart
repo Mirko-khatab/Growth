@@ -18,7 +18,7 @@ class EntitlementGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ent = ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.none;
+    final ent = ref.watch(entitlementsProvider).valueOrNull ?? Entitlements.guest;
     return ent.can(feature) ? child : (locked ?? const ProTeaser());
   }
 }

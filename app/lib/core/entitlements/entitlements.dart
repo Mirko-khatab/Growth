@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../network/api_client.dart';
+import '../network/api_exception.dart';
 
 /// Mirrors server/src/entitlements/features.ts — the server is the source of truth,
 /// the app only uses this to decide what to show.
@@ -40,6 +41,12 @@ class Entitlements {
 
   static const none = Entitlements(planId: 'free', grants: {});
 
+  /// Guests (no account): the Free plan has every feature, so nothing on the phone is held back.
+  static final guest = Entitlements(
+    planId: 'free',
+    grants: {for (final f in Feature.values) f.key: const FeatureGrant(enabled: true)},
+  );
+
   bool get isPro => planId != 'free';
 
   FeatureGrant grant(Feature f) => _grants[f.key] ?? FeatureGrant.locked;
@@ -66,7 +73,13 @@ class Entitlements {
 /// Re-fetched whenever the signed-in user changes.
 final entitlementsProvider = FutureProvider<Entitlements>((ref) async {
   final user = await ref.watch(authControllerProvider.future);
-  if (user == null) return Entitlements.none;
-  final json = await ref.watch(apiClientProvider).get<Map<String, dynamic>>('/me/entitlements');
-  return Entitlements.fromJson(json);
+  if (user == null) return Entitlements.guest;
+  try {
+    final json = await ref.watch(apiClientProvider).get<Map<String, dynamic>>('/me/entitlements');
+    return Entitlements.fromJson(json);
+  } on ApiException catch (e) {
+    // offline: Free has every feature, so nothing is lost by assuming it
+    if (e.code == ApiErrorCode.network) return Entitlements.guest;
+    rethrow;
+  }
 });

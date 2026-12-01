@@ -1,10 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/dates.dart';
-import '../../auth/presentation/auth_controller.dart';
+import '../../../core/local/local_store.dart';
 import '../../goals/presentation/goals_providers.dart';
 import '../data/tasks_repository.dart';
 import '../domain/task.dart';
+
+/// Rebuilds the caller when tasks or completions change, e.g. when a sync brings in another device's edits.
+void _watchTaskTables(Ref ref) {
+  ref
+    ..watch(localTableProvider(LocalTables.tasks))
+    ..watch(localTableProvider(LocalTables.taskCompletions));
+}
 
 /// The day shown in the Today planner.
 final selectedDateProvider = StateProvider<DateTime>((ref) => Dates.dateOnly(DateTime.now()));
@@ -39,9 +46,8 @@ class DayTasksController extends AutoDisposeFamilyAsyncNotifier<List<TaskItem>, 
     with _TaskListState
     implements TaskListController {
   @override
-  Future<List<TaskItem>> build(String date) async {
-    final user = await ref.watch(authControllerProvider.future);
-    if (user == null) return const [];
+  Future<List<TaskItem>> build(String date) {
+    _watchTaskTables(ref);
     return ref.read(tasksRepositoryProvider).day(date);
   }
 
@@ -68,7 +74,10 @@ class InboxController extends AutoDisposeAsyncNotifier<List<TaskItem>>
     with _TaskListState
     implements TaskListController {
   @override
-  Future<List<TaskItem>> build() => ref.read(tasksRepositoryProvider).inbox();
+  Future<List<TaskItem>> build() {
+    _watchTaskTables(ref);
+    return ref.read(tasksRepositoryProvider).inbox();
+  }
 
   @override
   void reload() => ref.invalidateSelf();
@@ -90,6 +99,7 @@ final inboxProvider = AsyncNotifierProvider.autoDispose<InboxController, List<Ta
 
 /// Per-day due/done counts for the week starting on the key date ("YYYY-MM-DD").
 final weekSummaryProvider = FutureProvider.autoDispose.family<Map<String, DaySummary>, String>((ref, weekStart) async {
+  _watchTaskTables(ref);
   final end = Dates.addDays(Dates.parseYmd(weekStart), 6);
   final days = await ref.read(tasksRepositoryProvider).summary(weekStart, Dates.ymd(end));
   return {for (final d in days) d.date: d};

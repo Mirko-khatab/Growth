@@ -28,6 +28,8 @@ model User {
   timezone          String    @default("Asia/Baghdad") @db.VarChar(64)
   /// Owner / lifetime accounts get every feature regardless of subscription.
   isLifetime        Boolean   @default(false) @map("is_lifetime")
+  /// set once the user proves they own the email (code by email, or Google / Apple)
+  emailVerifiedAt   DateTime? @map("email_verified_at")
   /// admins approve local payments
   role              UserRole  @default(user)
   createdAt         DateTime  @default(now()) @map("created_at")
@@ -35,6 +37,7 @@ model User {
   deletedAt         DateTime? @map("deleted_at")
 
   refreshTokens   RefreshToken[]
+  emailCodes      EmailCode[]
   identities      AuthIdentity[]
   subscriptions   Subscription[]
   habits          Habit[]
@@ -81,6 +84,41 @@ model AuthIdentity {
   @@unique([provider, subject])
   @@index([userId])
   @@map("auth_identities")
+}
+
+/// One-time 6-digit codes sent by email (verify the address, reset the password). Only the hash is stored.
+model EmailCode {
+  id         String    @id @db.Char(36)
+  userId     String    @map("user_id") @db.Char(36)
+  /// "verify" | "reset"
+  purpose    String    @db.VarChar(16)
+  codeHash   String    @map("code_hash") @db.Char(64)
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("email_codes")
+}
+
+/**
+ * Records hard deletes of synced rows (habit logs, task completions, journal entries), so other devices
+ * learn about them on their next sync. Soft-deleted tables (deleted_at) don't need it.
+ */
+model SyncTombstone {
+  id        String   @id @db.Char(36)
+  userId    String   @map("user_id") @db.Char(36)
+  /// wire table name, e.g. "habitLogs"
+  entity    String   @db.VarChar(32)
+  /// the row's natural key, e.g. "<habitId>|2026-12-01"
+  entityKey String   @map("entity_key") @db.VarChar(80)
+  deletedAt DateTime @default(now()) @map("deleted_at")
+
+  @@index([userId, deletedAt])
+  @@map("sync_tombstones")
 }
 
 model RefreshToken {

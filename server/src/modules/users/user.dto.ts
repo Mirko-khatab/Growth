@@ -12,6 +12,7 @@ export function toUserDto(user: User) {
     isAdmin: user.role === 'admin',
     /** false for Google / Apple-only accounts */
     hasPassword: user.passwordHash !== null,
+    emailVerified: user.emailVerifiedAt !== null,
     createdAt: user.createdAt.toISOString(),
   };
 }

@@ -38,6 +38,8 @@ model User {
 
   refreshTokens   RefreshToken[]
   emailCodes      EmailCode[]
+  medications     Medication[]
+  medicationLogs  MedicationLog[]
   identities      AuthIdentity[]
   subscriptions   Subscription[]
   habits          Habit[]
@@ -102,6 +104,57 @@ model EmailCode {
 
   @@index([userId, purpose])
   @@map("email_codes")
+}
+
+/// A medicine the user takes on a schedule. Lives on the phone first and syncs like habits / tasks.
+model Medication {
+  id        String    @id @db.Char(36)
+  userId    String    @map("user_id") @db.Char(36)
+  name      String    @db.VarChar(120)
+  /// free text: "500 mg", "2 drops", "1 tablet"
+  dose      String?   @db.VarChar(60)
+  /// local "HH:mm" times of day, e.g. ["08:00","20:00"]
+  times     Json
+  /// ISO weekdays (1 = Monday); empty = every day
+  days      Json
+  startDate DateTime  @map("start_date") @db.Date
+  /// last day (inclusive); null = ongoing
+  endDate   DateTime? @map("end_date") @db.Date
+  notes     String?   @db.VarChar(500)
+  color     String    @default("#46BEBC") @db.VarChar(9)
+  archived  Boolean   @default(false)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs MedicationLog[]
+
+  @@index([userId, updatedAt])
+  @@map("medications")
+}
+
+/// One scheduled dose marked taken or skipped (missing = not taken).
+model MedicationLog {
+  id           String    @id @db.Char(36)
+  medicationId String    @map("medication_id") @db.Char(36)
+  userId       String    @map("user_id") @db.Char(36)
+  date         DateTime  @db.Date
+  /// which scheduled time this answers, "HH:mm"
+  time         String    @db.Char(5)
+  /// "taken" | "skipped"
+  status       String    @db.VarChar(8)
+  /// when it was actually taken (device time)
+  takenAt      DateTime? @map("taken_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  medication Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([medicationId, date, time])
+  @@index([userId, updatedAt])
+  @@map("medication_logs")
 }
 
 /**
@@ -400,26 +453,28 @@ enum RecurrenceType {
 }
 
 model Task {
-  id             String         @id @db.Char(36)
-  userId         String         @map("user_id") @db.Char(36)
-  title          String         @db.VarChar(200)
-  notes          String?        @db.Text
+  id              String         @id @db.Char(36)
+  userId          String         @map("user_id") @db.Char(36)
+  title           String         @db.VarChar(200)
+  notes           String?        @db.Text
   /// category key: personal | work | health | learning | home | family | finance | other
-  category       String         @default("personal") @db.VarChar(24)
-  priority       TaskPriority   @default(medium)
+  category        String         @default("personal") @db.VarChar(24)
+  priority        TaskPriority   @default(medium)
   /// one-off: the day it's due (null = inbox / someday). recurring: the first occurrence.
-  dueDate        DateTime?      @map("due_date") @db.Date
+  dueDate         DateTime?      @map("due_date") @db.Date
   /// optional local "HH:mm"
-  dueTime        String?        @map("due_time") @db.Char(5)
-  recurrence     RecurrenceType @default(none)
-  recurrenceDays Json?          @map("recurrence_days")
+  dueTime         String?        @map("due_time") @db.Char(5)
+  /// minutes before the due time to remind (0 = at the time); null = no reminder. Fired by the phone.
+  reminderMinutes Int?           @map("reminder_minutes")
+  recurrence      RecurrenceType @default(none)
+  recurrenceDays  Json?          @map("recurrence_days")
   /// recurring tasks stop after this day (inclusive)
-  endDate        DateTime?      @map("end_date") @db.Date
-  goalId         String?        @map("goal_id") @db.Char(36)
-  sortOrder      Int            @default(0) @map("sort_order")
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
-  deletedAt      DateTime?      @map("deleted_at")
+  endDate         DateTime?      @map("end_date") @db.Date
+  goalId          String?        @map("goal_id") @db.Char(36)
+  sortOrder       Int            @default(0) @map("sort_order")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  deletedAt       DateTime?      @map("deleted_at")
 
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   goal        Goal?            @relation(fields: [goalId], references: [id], onDelete: SetNull)

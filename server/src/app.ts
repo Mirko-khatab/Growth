@@ -33,7 +33,13 @@ import { habitsRoutes, relapseReasonsRoutes } from './modules/habits/habits.rout
 import { createHabitsService, type HabitsService } from './modules/habits/habits.service';
 import { createJournalService, journalRoutes, type JournalService } from './modules/journal/journal.module';
 import { motivationRoutes } from './modules/motivation/motivation.routes';
-import { createReportsService, reportsRoutes, type ReportsService } from './modules/reports/reports.routes';
+import {
+  createMedicationReportService,
+  createReportsService,
+  reportsRoutes,
+  type MedicationReportService,
+  type ReportsService,
+} from './modules/reports/reports.routes';
 import { reviewsRoutes } from './modules/reviews/reviews.routes';
 import { createReviewsService, type ReviewsService } from './modules/reviews/reviews.service';
 import { syncRoutes } from './modules/sync/sync.routes';
@@ -54,6 +60,7 @@ export interface AppDeps {
   entitlements: EntitlementsService;
   habits: HabitsService;
   reports: ReportsService;
+  medicationReports: MedicationReportService;
   goals: GoalsService;
   tasks: TasksService;
   journal: JournalService;
@@ -87,6 +94,7 @@ export function defaultDeps(): AppDeps {
     entitlements,
     habits,
     reports: createReportsService({ habits: habitsRepo, users }),
+    medicationReports: createMedicationReportService({ users }),
     goals,
     tasks,
     journal,
@@ -124,7 +132,7 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   v1.use('/me', meRoutes(deps.entitlements));
   v1.use('/habits', habitsRoutes(deps.habits));
   v1.use('/relapse-reasons', relapseReasonsRoutes(deps.habits));
-  v1.use('/reports', reportsRoutes(deps.reports, deps.entitlements));
+  v1.use('/reports', reportsRoutes(deps.reports, deps.entitlements, deps.medicationReports));
   v1.use('/motivation', motivationRoutes());
   v1.use('/tasks', tasksRoutes(deps.tasks));
   v1.use('/goals', goalsRoutes(deps.goals));

@@ -958,5 +958,127 @@
   "syncSyncing": "Backing up…",
   "syncOffline": "Offline — changes will back up when you're online",
   "syncError": "Couldn't back up — will try again",
-  "syncNotVerified": "Confirm your email to start backing up"
+  "syncNotVerified": "Confirm your email to start backing up",
+  "navPlanner": "Planner",
+  "navMe": "Me",
+  "todayProgress": "{done} of {total} done today",
+  "@todayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllDone": "All done for today — well done!",
+  "todayClear": "Your day is clear",
+  "todayClearBody": "Add a task, a medicine or a habit to get started.",
+  "todayMedicines": "Medicines",
+  "todayTasks": "Tasks",
+  "todayHabits": "Habits",
+  "addTask": "Add task",
+  "addMedicine": "Add medicine",
+  "addHabit": "Add habit",
+  "plannerSomeday": "Someday",
+  "plannerSomedayEmpty": "Ideas without a date wait here.",
+  "plannerReport": "Planner report",
+  "reportLast7": "7 days",
+  "reportLast30": "30 days",
+  "reportCompleted": "Completed",
+  "reportPerfectDays": "Perfect days",
+  "reportByCategory": "By category",
+  "reportNoData": "Not enough data yet — keep going and check back soon.",
+  "reportPerDay": "Day by day",
+  "medsTitle": "Medications",
+  "medsEmpty": "No medicines yet",
+  "medsEmptyBody": "Add a medicine and Growth will remind you when it's time to take it.",
+  "medNew": "New medicine",
+  "medEdit": "Edit medicine",
+  "medName": "Medicine name",
+  "medDose": "Dose",
+  "medDoseHint": "e.g. 500 mg, 1 tablet",
+  "medTimes": "When to take it",
+  "medAddTime": "Add a time",
+  "medDays": "Days",
+  "medEveryDay": "Every day",
+  "medSpecificDays": "Specific days",
+  "medStart": "Starts",
+  "medEnd": "Ends",
+  "medNoEnd": "No end date",
+  "medNotes": "Notes",
+  "medNotesHint": "e.g. after food",
+  "medDisclaimer": "Growth only reminds you. Always follow your doctor's or pharmacist's instructions.",
+  "medStop": "Stop reminders",
+  "medRestart": "Restart reminders",
+  "medStopped": "Stopped",
+  "medDeleteConfirm": "Delete this medicine and its history?",
+  "medTimesRequired": "Add at least one time",
+  "doseTake": "Take",
+  "doseTaken": "Taken",
+  "doseSkip": "Skip this dose",
+  "doseSkipped": "Skipped",
+  "doseNotTaken": "Mark as not taken",
+  "doseLate": "Late",
+  "medReport": "Medication report",
+  "medReportTaken": "of doses taken",
+  "medReportMissed": "Missed",
+  "medReportMostMissed": "Most often missed: {time}",
+  "@medReportMostMissed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLabel": "Reminder",
+  "reminderNone": "None",
+  "reminderAtTime": "At the time",
+  "reminderMinutesBefore": "{minutes} min before",
+  "@reminderMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderHourBefore": "1 hour before",
+  "reminderDayBefore": "1 day before",
+  "taskMoreOptions": "More options",
+  "modulesTitle": "Extra sections",
+  "modulesBody": "Turn on only what you need — you can change this any time.",
+  "moduleFinance": "Money",
+  "moduleGym": "Gym & food",
+  "meSectionTools": "Tools",
+  "notifMedTitle": "Time for {name}",
+  "@notifMedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMedBody": "{dose} — open Growth to mark it taken",
+  "@notifMedBody": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMedBodyNoDose": "Open Growth to mark it taken",
+  "notifTaskNow": "It's time",
+  "notifTaskAt": "Due at {time}",
+  "@notifTaskAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelTasks": "Task reminders",
+  "notifChannelTasksDescription": "Reminders for tasks in your planner",
+  "notifChannelMeds": "Medicine reminders",
+  "notifChannelMedsDescription": "Reminders to take your medicines on time"
 }

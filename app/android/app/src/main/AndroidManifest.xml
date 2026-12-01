@@ -3,6 +3,8 @@
     <!-- habit reminders: ask to notify (Android 13+) and re-schedule after a reboot -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- medication reminders ring on time; the user grants this in system settings (asked in context) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <application
         android:label="Growth"

@@ -37,6 +37,7 @@ class TaskItem {
     required this.recurrence,
     required this.endDate,
     required this.goalId,
+    this.reminderMinutes,
     required this.done,
     required this.overdue,
   });
@@ -55,6 +56,9 @@ class TaskItem {
   final Recurrence recurrence;
   final String? endDate;
   final String? goalId;
+
+  /// remind this many minutes before [dueTime] (0 = at the time); null = no reminder
+  final int? reminderMinutes;
   final bool done;
   final bool overdue;
 
@@ -69,6 +73,7 @@ class TaskItem {
         recurrence: recurrence,
         endDate: endDate,
         goalId: goalId,
+        reminderMinutes: reminderMinutes,
         done: done ?? this.done,
         overdue: overdue,
       );
@@ -84,6 +89,7 @@ class TaskItem {
         recurrence: Recurrence.fromJson(json['recurrence'] as Map<String, dynamic>),
         endDate: json['endDate'] as String?,
         goalId: json['goalId'] as String?,
+        reminderMinutes: json['reminderMinutes'] as int?,
         done: json['done'] as bool? ?? false,
         overdue: json['overdue'] as bool? ?? false,
       );
@@ -101,6 +107,7 @@ class TaskDraft {
     this.recurrence = Recurrence.none,
     this.endDate,
     this.goalId,
+    this.reminderMinutes,
   });
 
   factory TaskDraft.from(TaskItem t) => TaskDraft(
@@ -113,6 +120,7 @@ class TaskDraft {
         recurrence: t.recurrence,
         endDate: t.endDate,
         goalId: t.goalId,
+        reminderMinutes: t.reminderMinutes,
       );
 
   String title;
@@ -124,6 +132,7 @@ class TaskDraft {
   Recurrence recurrence;
   String? endDate;
   String? goalId;
+  int? reminderMinutes;
 
   Map<String, dynamic> toJson() => {
         'title': title.trim(),
@@ -135,6 +144,8 @@ class TaskDraft {
         'recurrence': recurrence.toJson(),
         'endDate': recurrence.isRecurring ? endDate : null,
         'goalId': goalId,
+        // a reminder needs a day and a time
+        'reminderMinutes': dueDate != null && dueTime != null ? reminderMinutes : null,
       };
 }
 

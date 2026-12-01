@@ -86,6 +86,8 @@ export const TaskRow = z.object({
     .default({ type: 'none' }),
   endDate: LocalDateSchema.nullable().default(null),
   goalId: Id.nullable().default(null),
+  /** minutes before the due time to remind (0 = at the time); null = no reminder */
+  reminderMinutes: z.number().int().min(0).max(10080).nullable().default(null),
   sortOrder: z.number().int().default(0),
   deleted: Deleted,
 });
@@ -107,6 +109,32 @@ export const JournalRow = z.object({
   deleted: Deleted,
 });
 
+export const MedicationRow = z.object({
+  id: Id,
+  name: z.string().trim().min(1).max(120),
+  dose: Text(60),
+  times: z.array(TimeOfDaySchema).min(1).max(12).transform((t) => [...new Set(t)].sort()),
+  /** ISO weekdays; empty = every day */
+  days: z.array(z.number().int().min(1).max(7)).max(7).default([]),
+  startDate: LocalDateSchema,
+  endDate: LocalDateSchema.nullable().default(null),
+  notes: Text(500),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#46BEBC'),
+  archived: z.boolean().default(false),
+  deleted: Deleted,
+});
+
+/** One scheduled dose, unique per medication + day + time. */
+export const MedicationLogRow = z.object({
+  id: Id,
+  medicationId: Id,
+  date: LocalDateSchema,
+  time: TimeOfDaySchema,
+  status: z.enum(['taken', 'skipped']),
+  takenAt: z.coerce.date().nullable().default(null),
+  deleted: Deleted,
+});
+
 const rows = <T extends z.ZodTypeAny>(row: T) => z.array(row).max(MAX_ROWS).default([]);
 
 export const SyncBody = z.object({
@@ -121,11 +149,13 @@ export const SyncBody = z.object({
       tasks: rows(TaskRow),
       taskCompletions: rows(TaskCompletionRow),
       journal: rows(JournalRow),
+      medications: rows(MedicationRow),
+      medicationLogs: rows(MedicationLogRow),
     })
     .default({}),
 });
 
 export type SyncInput = z.infer<typeof SyncBody>;
 export type SyncPush = SyncInput['push'];
-export const SYNC_TABLES = ['relapseReasons', 'habits', 'habitLogs', 'relapses', 'tasks', 'taskCompletions', 'journal'] as const;
+export const SYNC_TABLES = ['relapseReasons', 'habits', 'habitLogs', 'relapses', 'tasks', 'taskCompletions', 'journal', 'medications', 'medicationLogs'] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];

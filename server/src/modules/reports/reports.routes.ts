@@ -1,6 +1,16 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { LocalDateSchema, addDays, localDateOf, localToDbDate } from '../../core/dates';
+import {
+  LocalDateSchema,
+  addDays,
+  dbDateToLocal,
+  localDateOf,
+  localToDbDate,
+  rangeQuery,
+  type LocalDate,
+} from '../../core/dates';
+import { db, type Db } from '../../core/db';
+import { buildMedicationReport } from './medication-report';
 import { handle, ok } from '../../core/http';
 import { IdSchema } from '../../core/ids';
 import type { Locale } from '../../core/locale';
@@ -43,10 +53,72 @@ export function createReportsService(deps: { habits: HabitsRepository; users: Us
 
 export type ReportsService = ReturnType<typeof createReportsService>;
 
+const MedicationReportQuery = rangeQuery(92);
+
+/** The user's local wall-clock "HH:mm". */
+function localTimeOf(instant: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(instant);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
+  return `${get('hour')}:${get('minute')}`;
+}
+
+/** Medication adherence from the synced medications / dose logs. */
+export function createMedicationReportService(deps: { users: UsersRepository; prisma?: Db; now?: () => Date }) {
+  const { users, prisma = db, now = () => new Date() } = deps;
+  return {
+    async report(userId: string, from: LocalDate, to: LocalDate) {
+      const { timezone } = await users.settings(userId);
+      const at = now();
+      const [meds, logs] = await Promise.all([
+        prisma.medication.findMany({ where: { userId, deletedAt: null } }),
+        prisma.medicationLog.findMany({
+          where: { userId, date: { gte: localToDbDate(from), lte: localToDbDate(to) } },
+        }),
+      ]);
+      return buildMedicationReport(
+        meds.map((m) => ({
+          id: m.id,
+          name: m.name,
+          dose: m.dose,
+          times: (m.times as string[] | null) ?? [],
+          days: (m.days as number[] | null) ?? [],
+          startDate: dbDateToLocal(m.startDate),
+          endDate: m.endDate ? dbDateToLocal(m.endDate) : null,
+          stoppedAfter: m.archived ? localDateOf(m.updatedAt, timezone) : null,
+        })),
+        logs.map((l) => ({
+          medicationId: l.medicationId,
+          date: dbDateToLocal(l.date),
+          time: l.time,
+          status: l.status === 'skipped' ? 'skipped' : 'taken',
+        })),
+        { from, to },
+        { today: localDateOf(at, timezone), time: localTimeOf(at, timezone) },
+      );
+    },
+  };
+}
+
+export type MedicationReportService = ReturnType<typeof createMedicationReportService>;
+
 /** /v1/reports — basic numbers are free; time-of-day patterns, trends and triggers need reports.advanced. */
-export function reportsRoutes(reports: ReportsService, entitlements: EntitlementsService): Router {
+export function reportsRoutes(
+  reports: ReportsService,
+  entitlements: EntitlementsService,
+  medications?: MedicationReportService,
+): Router {
   const router = Router();
   router.use(requireAuth);
+
+  if (medications) {
+    router.get(
+      '/medications',
+      handle({ query: MedicationReportQuery }, async (req, res) => {
+        ok(res, await medications.report(currentUserId(req), req.valid.query.from, req.valid.query.to));
+      }),
+    );
+  }
 
   router.get(
     '/relapses',

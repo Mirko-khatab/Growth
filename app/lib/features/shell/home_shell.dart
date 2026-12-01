@@ -7,11 +7,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/design_system.dart';
 import '../../core/notifications/notification_service.dart';
+import '../../app/routes.dart';
+import '../../core/modules/modules.dart';
 import '../habits/presentation/reminder_sync.dart';
-import '../reviews/reviews_data.dart';
 
-/// Ambient background + floating glass bottom navigation around the 5 main tabs.
-/// Only exists while signed in, so it also owns signed-in side effects (reminders).
+/// Ambient background + floating glass bottom navigation around the main tabs.
+/// Always present (guests too), so it also owns app-wide side effects (reminders).
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -40,13 +41,20 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ref.watch(reminderSyncProvider);
     final shell = widget.shell;
     final l10n = context.l10n;
+    final modules = ref.watch(modulesProvider);
+    // (router branch, icons, label) — Money and Gym only when switched on in Me
     final items = [
-      (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, l10n.navToday),
-      (Icons.local_fire_department_outlined, Icons.local_fire_department_rounded, l10n.navHabits),
-      (Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, l10n.navFinance),
-      (Icons.fitness_center_outlined, Icons.fitness_center_rounded, l10n.navGym),
-      (Icons.grid_view_outlined, Icons.grid_view_rounded, l10n.navMore),
+      (ShellBranches.today, Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, l10n.navToday),
+      (ShellBranches.planner, Icons.event_note_outlined, Icons.event_note_rounded, l10n.navPlanner),
+      (ShellBranches.habits, Icons.local_fire_department_outlined, Icons.local_fire_department_rounded, l10n.navHabits),
+      if (modules.contains(AppModule.finance))
+        (ShellBranches.finance, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, l10n.navFinance),
+      if (modules.contains(AppModule.gym))
+        (ShellBranches.gym, Icons.fitness_center_outlined, Icons.fitness_center_rounded, l10n.navGym),
+      (ShellBranches.me, Icons.person_outline_rounded, Icons.person_rounded, l10n.navMe),
     ];
+    // a hidden tab that's still open (just switched off) shows as Me
+    final selected = items.indexWhere((e) => e.$1 == shell.currentIndex);
 
     return Scaffold(
       extendBody: true,
@@ -54,14 +62,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
         child: _GlassNavBar(
-          index: shell.currentIndex,
-          items: items,
+          index: selected < 0 ? items.length - 1 : selected,
+          items: [for (final e in items) (e.$2, e.$3, e.$4)],
           onTap: (i) {
             HapticFeedback.selectionClick();
-            // the Today snapshot summarizes other tabs; refresh it when coming back
-            if (i == 0 && i != shell.currentIndex) ref.invalidate(dashboardProvider);
+            final branch = items[i].$1;
             // tapping the active tab pops it back to its root
-            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+            shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
           },
         ),
       ),

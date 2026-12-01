@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import '../../../../core/design_system/icon_sets.dart';
 import '../../../../core/entitlements/entitlement_gate.dart';
 import '../../../../core/entitlements/entitlements.dart';
 import '../../../../core/l10n/error_messages.dart';
+import '../../../../core/notifications/notification_service.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/utils/dates.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../goals/domain/goal.dart';
@@ -46,6 +49,20 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
   late final _notes = TextEditingController(text: _draft.notes ?? '');
   bool _saving = false;
 
+  /// open straight away when editing a task that already uses the extra options
+  late bool _more = _draft.recurrence.isRecurring ||
+      _draft.category != TaskCategory.personal ||
+      _draft.priority != TaskPriority.medium ||
+      _draft.goalId != null;
+
+  static String _reminderLabel(AppLocalizations l10n, int? minutes) => switch (minutes) {
+        null => l10n.reminderNone,
+        0 => l10n.reminderAtTime,
+        60 => l10n.reminderHourBefore,
+        1440 => l10n.reminderDayBefore,
+        _ => l10n.reminderMinutesBefore(minutes),
+      };
+
   @override
   void dispose() {
     _title.dispose();
@@ -81,6 +98,10 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
       ..notes = _notes.text;
     if (_draft.recurrence.isRecurring) _draft.dueDate ??= Dates.today();
     final actions = ref.read(taskActionsProvider);
+    // ask for notification permission in context, the first time a reminder is set
+    if (_draft.reminderMinutes != null && _draft.dueTime != null) {
+      unawaited(ref.read(notificationServiceProvider).requestPermission());
+    }
     try {
       widget.task == null ? await actions.create(_draft) : await actions.update(widget.task!, _draft);
       if (mounted) Navigator.pop(context);
@@ -159,8 +180,38 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                       ),
                     ],
                   ),
+                  // reminder: needs a day and a time
+                  if (_draft.dueDate != null && _draft.dueTime != null) ...[
+                    Space.gapMd,
+                    Text(l10n.reminderLabel, style: context.text.titleSmall),
+                    Space.gapSm,
+                    Wrap(
+                      spacing: Space.sm,
+                      runSpacing: Space.sm,
+                      children: [
+                        for (final minutes in const <int?>[null, 0, 10, 60, 1440])
+                          ChoiceChip(
+                            avatar: minutes == null ? null : const Icon(Icons.notifications_active_outlined, size: 18),
+                            label: Text(fmt.n(_reminderLabel(l10n, minutes))),
+                            selected: _draft.reminderMinutes == minutes,
+                            onSelected: (_) => setState(() => _draft.reminderMinutes = minutes),
+                          ),
+                      ],
+                    ),
+                  ],
                   Space.gapLg,
 
+                  // the rest is tucked away so adding a task stays quick
+                  if (!_more)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => _more = true),
+                        icon: const Icon(Icons.tune_rounded),
+                        label: Text(l10n.taskMoreOptions),
+                      ),
+                    )
+                  else ...[
                   // repeat
                   Row(
                     children: [
@@ -269,6 +320,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                       ],
                       onChanged: (id) => setState(() => _draft.goalId = id),
                     ),
+                  ],
                   ],
                   Space.gapXl,
                   GradientButton(label: l10n.commonSave, icon: Icons.check_rounded, loading: _saving, onPressed: _save),

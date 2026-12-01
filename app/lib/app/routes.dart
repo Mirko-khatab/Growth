@@ -7,6 +7,10 @@ abstract final class Routes {
   static const verifyEmail = '/verify-email';
 
   static const today = '/today';
+  static const planner = '/planner';
+  static const plannerReport = '/planner/report';
+  static const medications = '/medications';
+  static const medicationReport = '/medications/report';
   static const habits = '/habits';
   static const finance = '/finance';
   static const gym = '/gym';
@@ -47,4 +51,14 @@ abstract final class Routes {
 
   /// sign-in pages: a signed-in user is sent on from these
   static const authRoutes = {login, register, forgotPassword};
+}
+
+/// Order of the tab branches in the router's StatefulShellRoute (the nav bar shows a subset).
+abstract final class ShellBranches {
+  static const today = 0;
+  static const planner = 1;
+  static const habits = 2;
+  static const finance = 3;
+  static const gym = 4;
+  static const me = 5;
 }

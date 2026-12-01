@@ -39,7 +39,13 @@ class GradientButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[Icon(icon, color: c.onPrimary, size: 20), Space.gapSm],
-                Text(label, style: context.text.labelLarge?.copyWith(color: c.onPrimary)),
+                // long translations shrink to fit instead of overflowing the pill
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, maxLines: 1, style: context.text.labelLarge?.copyWith(color: c.onPrimary)),
+                  ),
+                ),
               ],
             ),
     );

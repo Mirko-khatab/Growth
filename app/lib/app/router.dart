@@ -30,6 +30,9 @@ import '../features/habits/presentation/habit_detail_screen.dart';
 import '../features/habits/presentation/habit_editor_screen.dart';
 import '../features/habits/presentation/habits_screen.dart';
 import '../features/journal/journal_screens.dart';
+import '../features/medications/presentation/medications_screen.dart';
+import '../features/planner/planner_screen.dart';
+import '../features/reports/report_screens.dart';
 import '../features/nutrition/presentation/meal_plan_screen.dart';
 import '../features/nutrition/presentation/weight_screen.dart';
 import '../features/reviews/review_screen.dart';
@@ -102,6 +105,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.inbox, builder: (_, __) => const InboxScreen()),
       GoRoute(
+        path: Routes.medications,
+        builder: (_, __) => const MedicationsScreen(),
+        routes: [
+          GoRoute(
+            path: 'report',
+            builder: (context, __) => AccountGate(
+              fullScreen: true,
+              message: context.l10n.accountRequiredReports,
+              child: const MedicationReportScreen(),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
         path: Routes.review,
         builder: (context, __) => AccountGate(
           fullScreen: true,
@@ -117,7 +134,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(shell: shell),
         branches: [
+          // order must match ShellBranches
           StatefulShellBranch(routes: [GoRoute(path: Routes.today, builder: (_, __) => const TodayScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.planner,
+                builder: (_, __) => const PlannerScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'report',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, __) => AccountGate(
+                      fullScreen: true,
+                      message: context.l10n.accountRequiredReports,
+                      child: const PlannerReportScreen(),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(

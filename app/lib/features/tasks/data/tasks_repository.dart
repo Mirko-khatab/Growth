@@ -60,6 +60,22 @@ class TasksRepository {
     return rows.map(_item).toList();
   }
 
+  /// Unfinished occurrences in [from, to] that have a time and a reminder, for scheduling notifications.
+  List<({TaskItem task, String date})> withReminders(String from, String to) {
+    final completions = _completions;
+    final everCompleted = _everCompleted;
+    final result = <({TaskItem task, String date})>[];
+    final tasks = _rows.map(_item).where((t) => t.reminderMinutes != null && t.dueTime != null).toList();
+    for (var date = from; LocalDates.daysBetween(date, to) >= 0; date = LocalDates.addDays(date, 1)) {
+      for (final t in tasks) {
+        if (!taskOccursOn(t, date)) continue;
+        final done = t.recurrence.isRecurring ? completions.contains(completionKey(t.id, date)) : everCompleted.contains(t.id);
+        if (!done) result.add((task: t, date: date));
+      }
+    }
+    return result;
+  }
+
   Future<List<DaySummary>> summary(String from, String to) async =>
       summarize(_rows.map(_item), _completions, from, to);
 

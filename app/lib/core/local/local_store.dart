@@ -15,8 +15,20 @@ abstract final class LocalTables {
   static const tasks = 'tasks';
   static const taskCompletions = 'taskCompletions';
   static const journal = 'journal';
+  static const medications = 'medications';
+  static const medicationLogs = 'medicationLogs';
 
-  static const all = [relapseReasons, habits, habitLogs, relapses, tasks, taskCompletions, journal];
+  static const all = [
+    relapseReasons,
+    habits,
+    habitLogs,
+    relapses,
+    tasks,
+    taskCompletions,
+    journal,
+    medications,
+    medicationLogs,
+  ];
 
   /// The key a row is stored under. Day-unique rows use their natural key, so two devices that
   /// log the same day under different ids still land on one row.
@@ -24,6 +36,7 @@ abstract final class LocalTables {
         habitLogs => '${row['habitId']}|${row['date']}',
         taskCompletions => '${row['taskId']}|${row['date']}',
         journal => row['date'] as String,
+        medicationLogs => '${row['medicationId']}|${row['date']}|${row['time']}',
         _ => row['id'] as String,
       };
 }

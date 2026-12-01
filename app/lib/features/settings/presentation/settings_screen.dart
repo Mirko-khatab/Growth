@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/modules/modules.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -25,9 +26,10 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final digits = ref.watch(digitStyleProvider);
     final isPro = ref.watch(entitlementsProvider).valueOrNull?.isPro ?? false;
+    final modules = ref.watch(modulesProvider);
 
     return TabPage(
-      title: l10n.settingsTitle,
+      title: l10n.navMe,
       slivers: [
         if (user != null)
           SliverToBoxAdapter(
@@ -80,15 +82,15 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         const SliverToBoxAdapter(child: Space.gapXl),
-        SliverToBoxAdapter(child: SectionHeader(title: l10n.moreGrowth)),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.meSectionTools)),
         SliverToBoxAdapter(
           child: GlassCard(
             padding: const EdgeInsets.symmetric(vertical: Space.xs),
             child: Column(
               children: [
-                _Link(icon: Icons.flag_rounded, label: l10n.goalsTitle, route: Routes.goals),
+                _Link(icon: Icons.medication_rounded, label: l10n.medsTitle, route: Routes.medications),
                 _Link(icon: Icons.menu_book_rounded, label: l10n.journalTitle, route: Routes.journal),
-                _Link(icon: Icons.inbox_rounded, label: l10n.inboxTitle, route: Routes.inbox),
+                _Link(icon: Icons.flag_rounded, label: l10n.goalsTitle, route: Routes.goals),
                 _Link(icon: Icons.insights_rounded, label: l10n.reviewTitle, route: Routes.review),
                 ListTile(
                   leading: Icon(Icons.ios_share_rounded, color: context.colors.primary),
@@ -96,6 +98,32 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const ProBadge(),
                   onTap: () => showExportSheet(context),
                 ),
+              ],
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.modulesTitle)),
+        SliverToBoxAdapter(
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: Space.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                  child: Text(l10n.modulesBody, style: context.text.bodySmall),
+                ),
+                for (final (module, icon, label) in [
+                  (AppModule.finance, Icons.account_balance_wallet_rounded, l10n.moduleFinance),
+                  (AppModule.gym, Icons.fitness_center_rounded, l10n.moduleGym),
+                ])
+                  SwitchListTile(
+                    secondary: Icon(icon, color: context.colors.primary),
+                    title: Text(label, style: context.text.bodyLarge),
+                    value: modules.contains(module),
+                    onChanged: (on) => ref.read(modulesProvider.notifier).set(module, on),
+                  ),
               ],
             ),
           ),

@@ -1,77 +1,95 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/design_system/design_system.dart';
-import '../../../core/entitlements/entitlement_gate.dart';
-import '../../../core/entitlements/entitlements.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/presentation/auth_controller.dart';
-import '../../goals/domain/goal.dart';
-import '../../goals/presentation/goals_providers.dart';
-import '../../goals/presentation/widgets/goal_card.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/presentation/habits_providers.dart';
 import '../../habits/presentation/widgets/habit_card.dart';
 import '../../journal/journal_screens.dart';
-import '../../reviews/reviews_data.dart';
-import '../../reviews/today_snapshot.dart';
+import '../../medications/domain/medication.dart';
+import '../../medications/presentation/dose_tile.dart';
+import '../../medications/presentation/medication_editor_sheet.dart';
+import '../../medications/presentation/medications_providers.dart';
 import '../../shell/tab_page.dart';
+import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/tasks_providers.dart';
+import '../../tasks/presentation/widgets/day_task_list.dart';
 import '../../tasks/presentation/widgets/quick_add_bar.dart';
-import '../../tasks/presentation/widgets/task_tile.dart';
-import '../../tasks/presentation/widgets/week_strip.dart';
+import '../../tasks/presentation/widgets/task_editor_sheet.dart';
 
-/// The daily planner: week strip → goals → the selected day's tasks → habits (today) → reflection.
+/// Just today, in one list: how far along you are, medicines to take, tasks, habits, and a line of
+/// reflection. Planning ahead lives in the Planner tab; reports and settings in Me.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final selected = ref.watch(selectedDateProvider);
-    final date = Dates.ymd(selected);
-    final isToday = selected == Dates.dateOnly(DateTime.now());
+    final today = Dates.today();
+    final doses = ref.watch(dosesProvider(today));
+    final tasks = ref.watch(dayTasksProvider(today)).valueOrNull ?? const <TaskItem>[];
+    final habits = ref.watch(habitsControllerProvider).valueOrNull ?? const <Habit>[];
+    final nothing = doses.isEmpty && tasks.isEmpty && habits.isEmpty;
 
     return TabPage(
       title: l10n.navToday,
-      actions: [
-        IconButton(
-            tooltip: l10n.reviewTitle,
-            onPressed: () => context.push(Routes.review),
-            icon: const Icon(Icons.insights_rounded)),
-      ],
       onRefresh: () async {
         ref
-          ..invalidate(dayTasksProvider(date))
-          ..invalidate(goalsProvider(GoalStatus.active))
-          ..invalidate(weekSummaryProvider)
-          ..invalidate(dashboardProvider);
-        ref.invalidate(habitsControllerProvider);
+          ..invalidate(dayTasksProvider(today))
+          ..invalidate(habitsControllerProvider);
         await ref.read(habitsControllerProvider.future);
       },
       slivers: [
         const SliverToBoxAdapter(child: _Greeting()),
         const SliverToBoxAdapter(child: Space.gapLg),
-        const SliverToBoxAdapter(child: WeekStrip()),
-        const SliverToBoxAdapter(child: Space.gapLg),
-        if (isToday) ...[
-          const SliverToBoxAdapter(child: TodaySnapshot()),
-          const SliverToBoxAdapter(child: Space.gapXl)
+        if (nothing)
+          const SliverToBoxAdapter(child: _ClearDay())
+        else
+          SliverToBoxAdapter(child: _Progress(doses: doses, tasks: tasks, habits: habits)),
+
+        // medicines
+        if (doses.isNotEmpty) ...[
+          const SliverToBoxAdapter(child: Space.gapXl),
+          SliverToBoxAdapter(
+            child: SectionHeader(
+              title: l10n.todayMedicines,
+              trailing: IconButton(
+                tooltip: l10n.medsTitle,
+                onPressed: () => context.push(Routes.medications),
+                icon: const Icon(Icons.tune_rounded),
+              ),
+            ),
+          ),
+          SliverList.separated(
+            itemCount: doses.length,
+            separatorBuilder: (_, __) => Space.gapSm,
+            itemBuilder: (_, i) => DoseTile(key: ValueKey('${doses[i].medication.id}${doses[i].time}'), dose: doses[i]),
+          ),
         ],
-        const _GoalsCarousel(),
-        _TasksHeader(date: date),
-        SliverToBoxAdapter(child: QuickAddBar(key: ValueKey(date), date: date)),
+
+        // tasks
+        const SliverToBoxAdapter(child: Space.gapXl),
+        SliverToBoxAdapter(child: SectionHeader(title: l10n.todayTasks)),
+        SliverToBoxAdapter(child: QuickAddBar(key: ValueKey(today), date: today)),
         const SliverToBoxAdapter(child: Space.gapMd),
-        _DayTasks(date: date),
-        if (isToday) const _TodayHabits(),
+        DayTaskSliver(date: today),
+
+        // habits
+        if (habits.isNotEmpty) ...[
+          const SliverToBoxAdapter(child: Space.gapXl),
+          SliverToBoxAdapter(child: SectionHeader(title: l10n.todayHabits)),
+          _TodayHabits(habits: habits),
+        ],
+
         const SliverToBoxAdapter(child: Space.gapXl),
-        SliverToBoxAdapter(child: JournalCard(date: date)),
-        const SliverToBoxAdapter(child: Space.gapXl),
-        const SliverToBoxAdapter(child: EntitlementGate(feature: Feature.reportsAdvanced, child: SizedBox.shrink())),
+        SliverToBoxAdapter(child: JournalCard(date: today)),
+        const SliverToBoxAdapter(child: SizedBox(height: 120)),
       ],
     );
   }
@@ -95,119 +113,95 @@ class _Greeting extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(fmt.n('${l10n.weekdayName(now.weekday)} · ${l10n.dayMonth(now)}'), style: context.text.labelMedium),
-        Text(greeting, style: context.text.headlineMedium),
+        // a guest has no name: drop the dangling comma
+        Text(greeting.replaceAll(RegExp(r'[,،]\s*$'), '').trim(), style: context.text.headlineMedium),
       ],
     ).animate().fadeIn(duration: 400.ms);
   }
 }
 
-class _GoalsCarousel extends ConsumerWidget {
-  const _GoalsCarousel();
+/// "4 of 7 done today" across medicines, tasks and build habits.
+class _Progress extends ConsumerWidget {
+  const _Progress({required this.doses, required this.tasks, required this.habits});
+
+  final List<Dose> doses;
+  final List<TaskItem> tasks;
+  final List<Habit> habits;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final goals = ref.watch(goalsProvider(GoalStatus.active)).valueOrNull ?? const <Goal>[];
-    if (goals.isEmpty) return const SliverToBoxAdapter();
     final l10n = context.l10n;
+    final fmt = ref.fmt(context);
+    final build = habits.where((h) => !h.isQuit && h.stats.todayStatus != 'not_scheduled');
+    final total = doses.length + tasks.length + build.length;
+    final done = doses.where((d) => d.status != DoseStatus.pending).length +
+        tasks.where((t) => t.done).length +
+        build.where((h) => h.stats.isHandledToday).length;
+    if (total == 0) return const SizedBox.shrink();
+    final all = done == total;
 
-    return SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return GlassCard(
+      tinted: all,
+      child: Row(
         children: [
-          SectionHeader(
-            title: l10n.goalsTitle,
-            trailing: TextButton(onPressed: () => context.push(Routes.goals), child: Text(l10n.commonSeeAll)),
+          ProgressRing(
+            progress: done / total,
+            size: 56,
+            child: Text(fmt.n('${(100 * done / total).round()}%'), style: context.text.labelMedium),
           ),
-          SizedBox(
-            height: 140,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              itemCount: goals.length,
-              separatorBuilder: (_, __) => Space.gapMd,
-              itemBuilder: (_, i) => SizedBox(width: 150, child: GoalCard(goal: goals[i], compact: true)),
+          Space.gapLg,
+          Expanded(
+            child: Text(
+              all ? '🎉 ${l10n.todayAllDone}' : fmt.n(l10n.todayProgress(done, total)),
+              style: context.text.titleMedium,
             ),
           ),
-          Space.gapXl,
         ],
       ),
     );
   }
 }
 
-class _TasksHeader extends ConsumerWidget {
-  const _TasksHeader({required this.date});
-
-  final String date;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final fmt = ref.fmt(context);
-    final l10n = context.l10n;
-    // select: only rebuild when the counts change, not on every list update
-    final (done, total) = ref.watch(dayTasksProvider(date).select((s) {
-      final list = s.valueOrNull ?? const [];
-      return (list.where((t) => t.done).length, list.length);
-    }));
-
-    return SliverToBoxAdapter(
-      child: SectionHeader(
-        title: l10n.tasksTitle,
-        trailing: total == 0 ? null : Text(fmt.n(l10n.summaryRate(done, total)), style: context.text.labelMedium),
-      ),
-    );
-  }
-}
-
-class _DayTasks extends ConsumerWidget {
-  const _DayTasks({required this.date});
-
-  final String date;
+/// Nothing at all today: three big, obvious ways to start.
+class _ClearDay extends StatelessWidget {
+  const _ClearDay();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tasks = ref.watch(dayTasksProvider(date));
-
-    return tasks.when(
-      loading: () => const SliverToBoxAdapter(
-        child: Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator())),
-      ),
-      error: (_, __) => const SliverToBoxAdapter(),
-      data: (list) {
-        if (list.isEmpty) {
-          return SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.md),
-              child: Text(l10n.tasksEmptyDay, style: context.text.bodySmall, textAlign: TextAlign.center),
-            ),
-          );
-        }
-        final allDone = list.every((t) => t.done);
-        return SliverList.separated(
-          itemCount: list.length + (allDone ? 1 : 0),
-          separatorBuilder: (_, __) => Space.gapSm,
-          itemBuilder: (context, i) {
-            if (i == list.length) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.sm),
-                child: Text('🎉 ${l10n.tasksAllDone}', style: context.text.titleSmall, textAlign: TextAlign.center),
-              ).animate().fadeIn().scaleXY(begin: 0.9, end: 1);
-            }
-            return TaskTile(
-              key: ValueKey(list[i].id),
-              task: list[i],
-              list: () => ref.read(dayTasksProvider(date).notifier),
-            );
-          },
+    Widget button(IconData icon, String label, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.only(top: Space.sm),
+          child: OutlinedButton.icon(
+            onPressed: onTap,
+            icon: Icon(icon),
+            label: Text(label),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          ),
         );
-      },
+    return GlassCard(
+      padding: const EdgeInsets.all(Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('☀️', style: TextStyle(fontSize: 40), textAlign: TextAlign.center),
+          Space.gapSm,
+          Text(l10n.todayClear, style: context.text.titleLarge, textAlign: TextAlign.center),
+          Text(l10n.todayClearBody, style: context.text.bodySmall, textAlign: TextAlign.center),
+          Space.gapMd,
+          button(Icons.check_circle_outline_rounded, l10n.addTask,
+              () => showTaskEditor(context, initial: TaskDraft(dueDate: Dates.today()))),
+          button(Icons.medication_outlined, l10n.addMedicine, () => showMedicationEditor(context)),
+          button(Icons.local_fire_department_outlined, l10n.addHabit, () => context.push(Routes.habitNew)),
+        ],
+      ),
     );
   }
 }
 
-class _TodayHabits extends ConsumerWidget {
-  const _TodayHabits();
+class _TodayHabits extends StatelessWidget {
+  const _TodayHabits({required this.habits});
+
+  final List<Habit> habits;
 
   static int _rank(String status) => switch (status) {
         'pending' => 0,
@@ -216,22 +210,13 @@ class _TodayHabits extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final habits = ref.watch(habitsControllerProvider).valueOrNull ?? const <Habit>[];
-    if (habits.isEmpty) return const SliverToBoxAdapter();
+  Widget build(BuildContext context) {
     // what's left to do first
     final sorted = [...habits]..sort((a, b) => _rank(a.stats.todayStatus).compareTo(_rank(b.stats.todayStatus)));
-
-    return SliverMainAxisGroup(
-      slivers: [
-        const SliverToBoxAdapter(child: Space.gapXl),
-        SliverToBoxAdapter(child: SectionHeader(title: context.l10n.todayStreaks)),
-        SliverList.separated(
-          itemCount: sorted.length,
-          separatorBuilder: (_, __) => Space.gapMd,
-          itemBuilder: (_, i) => HabitCard(key: ValueKey(sorted[i].id), habit: sorted[i]),
-        ),
-      ],
+    return SliverList.separated(
+      itemCount: sorted.length,
+      separatorBuilder: (_, __) => Space.gapMd,
+      itemBuilder: (_, i) => HabitCard(key: ValueKey(sorted[i].id), habit: sorted[i]),
     );
   }
 }

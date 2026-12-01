@@ -189,6 +189,45 @@ describe.skipIf(!url)('sync (database)', () => {
     ]);
   });
 
+  it('medications and doses sync; a dose is unique per day + time; un-taking leaves a tombstone', async () => {
+    tick();
+    const before = await run(alice, { cursor: null });
+    tick();
+    const medId = newId();
+    await run(alice, {
+      push: {
+        medications: [
+          { id: medId, name: 'Aspirin', dose: '100 mg', times: ['20:00', '08:00'], days: [], startDate: '2026-11-01' },
+        ],
+        medicationLogs: [
+          { id: newId(), medicationId: medId, date: '2026-12-01', time: '08:00', status: 'taken', takenAt: '2026-12-01T05:10:00Z' },
+        ],
+        tasks: [{ id: newId(), title: 'Pharmacy', dueDate: '2026-12-02', dueTime: '17:00', reminderMinutes: 30 }],
+      },
+    });
+    // another device marks the same dose skipped under a different id → same row
+    await run(alice, {
+      push: { medicationLogs: [{ id: newId(), medicationId: medId, date: '2026-12-01', time: '08:00', status: 'skipped' }] },
+    });
+    expect(await prisma.medicationLog.count({ where: { medicationId: medId } })).toBe(1);
+
+    const delta = await run(alice, { cursor: before.cursor });
+    expect(delta.changes.medications).toEqual([expect.objectContaining({ id: medId, times: ['08:00', '20:00'], dose: '100 mg' })]);
+    expect(delta.changes.medicationLogs).toEqual([expect.objectContaining({ time: '08:00', status: 'skipped' })]);
+    expect(delta.changes.tasks).toEqual(expect.arrayContaining([expect.objectContaining({ title: 'Pharmacy', reminderMinutes: 30 })]));
+
+    tick();
+    await run(alice, {
+      push: { medicationLogs: [{ id: newId(), medicationId: medId, date: '2026-12-01', time: '08:00', status: 'taken', deleted: true }] },
+    });
+    const after = await run(alice, { cursor: delta.cursor });
+    expect(after.changes.deletions).toContainEqual({ table: 'medicationLogs', key: `${medId}|2026-12-01|08:00` });
+
+    // bob can't log doses on alice's medicine
+    await run(bob, { push: { medicationLogs: [{ id: newId(), medicationId: medId, date: '2026-12-02', time: '08:00', status: 'taken' }] } });
+    expect(await prisma.medicationLog.count({ where: { medicationId: medId } })).toBe(0);
+  });
+
   it('keeps the original archive time when an archived habit is pushed again', async () => {
     const id = newId();
     const base = { id, kind: 'build', name: 'Walk', startedAt: '2026-11-01T00:00:00Z' };

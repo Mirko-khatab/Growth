@@ -18,6 +18,9 @@ import type { GoalsService } from '../goals/goals.service';
 import {
   completionKey,
   completionToWire,
+  doseKey,
+  medicationLogToWire,
+  medicationToWire,
   habitLogKey,
   habitLogToWire,
   habitToWire,
@@ -217,6 +220,7 @@ export function createSyncService(deps: { goals?: Pick<GoalsService, 'onLinkedTa
         recurrenceDays: t.recurrence.type === 'weekdays' ? [...new Set(t.recurrence.days)].sort() : Prisma.DbNull,
         endDate: recurring && t.endDate ? localToDbDate(t.endDate) : null,
         goalId,
+        reminderMinutes: t.reminderMinutes,
         sortOrder: t.sortOrder,
         deletedAt: t.deleted ? at : null,
         updatedAt: at,
@@ -267,6 +271,52 @@ export function createSyncService(deps: { goals?: Pick<GoalsService, 'onLinkedTa
       });
     }
 
+    // ── medications ──
+    const foreignMeds = await foreignIds(
+      (ids) => tx.medication.findMany({ where: { id: { in: ids } }, select: { id: true, userId: true } }),
+      userId,
+      push.medications.map((m) => m.id),
+    );
+    for (const m of push.medications) {
+      if (foreignMeds.has(m.id)) continue;
+      const data = {
+        name: m.name,
+        dose: m.dose,
+        times: m.times,
+        days: [...new Set(m.days)].sort(),
+        startDate: localToDbDate(m.startDate),
+        endDate: m.endDate ? localToDbDate(m.endDate) : null,
+        notes: m.notes,
+        color: m.color,
+        archived: m.archived,
+        deletedAt: m.deleted ? at : null,
+        updatedAt: at,
+      };
+      await tx.medication.upsert({ where: { id: m.id }, create: { id: m.id, userId, ...data }, update: data });
+    }
+
+    // ── doses taken / skipped (unique per medication + day + time) ──
+    const medIds = [...new Set(push.medicationLogs.map((l) => l.medicationId))];
+    const ownMeds = new Set(
+      medIds.length
+        ? (await tx.medication.findMany({ where: { id: { in: medIds }, userId }, select: { id: true } })).map((m) => m.id)
+        : [],
+    );
+    for (const l of push.medicationLogs) {
+      if (!ownMeds.has(l.medicationId)) continue;
+      const key = { medicationId: l.medicationId, date: localToDbDate(l.date), time: l.time };
+      if (l.deleted) {
+        const { count } = await tx.medicationLog.deleteMany({ where: key });
+        if (count) await tombstone(tx, userId, 'medicationLogs', doseKey(l.medicationId, l.date, l.time), at);
+        continue;
+      }
+      await tx.medicationLog.upsert({
+        where: { medicationId_date_time: key },
+        create: { id: l.id, userId, ...key, status: l.status, takenAt: l.takenAt, updatedAt: at },
+        update: { status: l.status, takenAt: l.takenAt, updatedAt: at },
+      });
+    }
+
     return touchedGoals;
   }
 
@@ -275,7 +325,7 @@ export function createSyncService(deps: { goals?: Pick<GoalsService, 'onLinkedTa
     // first sync: only live rows; later syncs: deletions too, so devices can drop them
     const live = since ? {} : { deletedAt: null };
 
-    const [habits, habitLogs, relapses, ownReasons, tasks, taskCompletions, journal, tombstones] =
+    const [habits, habitLogs, relapses, ownReasons, tasks, taskCompletions, journal, tombstones, medications, medicationLogs] =
       await Promise.all([
         prisma.habit.findMany({ where: { userId, updatedAt: changed, ...live } }),
         prisma.habitLog.findMany({ where: { userId, updatedAt: changed } }),
@@ -291,6 +341,8 @@ export function createSyncService(deps: { goals?: Pick<GoalsService, 'onLinkedTa
         prisma.taskCompletion.findMany({ where: { userId, completedAt: changed } }),
         prisma.journalEntry.findMany({ where: { userId, updatedAt: changed } }),
         since ? prisma.syncTombstone.findMany({ where: { userId, deletedAt: changed } }) : Promise.resolve([]),
+        prisma.medication.findMany({ where: { userId, updatedAt: changed, ...live } }),
+        prisma.medicationLog.findMany({ where: { userId, updatedAt: changed } }),
       ]);
 
     return {
@@ -301,6 +353,8 @@ export function createSyncService(deps: { goals?: Pick<GoalsService, 'onLinkedTa
       tasks: tasks.map(taskToWire),
       taskCompletions: taskCompletions.map(completionToWire),
       journal: journal.map(journalToWire),
+      medications: medications.map(medicationToWire),
+      medicationLogs: medicationLogs.map(medicationLogToWire),
       /** apply these before the rows above: a row can be deleted and re-created within one window */
       deletions: tombstones.map((t) => ({ table: t.entity, key: t.entityKey })),
     };

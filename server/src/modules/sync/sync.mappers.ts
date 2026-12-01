@@ -1,10 +1,21 @@
 /** Database row → wire row. Pure, so the shapes are unit-tested without MySQL. */
-import type { Habit, HabitLog, JournalEntry, Relapse, RelapseReason, Task, TaskCompletion } from '@prisma/client';
+import type {
+  Habit,
+  HabitLog,
+  JournalEntry,
+  Medication,
+  MedicationLog,
+  Relapse,
+  RelapseReason,
+  Task,
+  TaskCompletion,
+} from '@prisma/client';
 import { dbDateToLocal } from '../../core/dates';
 import { scheduleOf } from '../habits/habits.dto';
 
 export const habitLogKey = (habitId: string, date: string) => `${habitId}|${date}`;
 export const completionKey = (taskId: string, date: string) => `${taskId}|${date}`;
+export const doseKey = (medicationId: string, date: string, time: string) => `${medicationId}|${date}|${time}`;
 
 export function habitToWire(h: Habit) {
   return {
@@ -84,6 +95,7 @@ export function taskToWire(t: Task) {
         : { type: t.recurrence },
     endDate: t.endDate ? dbDateToLocal(t.endDate) : null,
     goalId: t.goalId,
+    reminderMinutes: t.reminderMinutes,
     sortOrder: t.sortOrder,
     deleted: t.deletedAt !== null,
     updatedAt: t.updatedAt.toISOString(),
@@ -104,5 +116,35 @@ export function journalToWire(e: JournalEntry) {
     note: e.note,
     deleted: false,
     updatedAt: e.updatedAt.toISOString(),
+  };
+}
+
+export function medicationToWire(m: Medication) {
+  return {
+    id: m.id,
+    name: m.name,
+    dose: m.dose,
+    times: (m.times as string[] | null) ?? [],
+    days: (m.days as number[] | null) ?? [],
+    startDate: dbDateToLocal(m.startDate),
+    endDate: m.endDate ? dbDateToLocal(m.endDate) : null,
+    notes: m.notes,
+    color: m.color,
+    archived: m.archived,
+    deleted: m.deletedAt !== null,
+    updatedAt: m.updatedAt.toISOString(),
+  };
+}
+
+export function medicationLogToWire(l: MedicationLog) {
+  return {
+    id: l.id,
+    medicationId: l.medicationId,
+    date: dbDateToLocal(l.date),
+    time: l.time,
+    status: l.status,
+    takenAt: l.takenAt?.toISOString() ?? null,
+    deleted: false,
+    updatedAt: l.updatedAt.toISOString(),
   };
 }

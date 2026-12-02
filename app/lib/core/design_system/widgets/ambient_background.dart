@@ -48,7 +48,9 @@ class _AmbientBackgroundState extends State<AmbientBackground> with SingleTicker
   Widget build(BuildContext context) {
     final c = context.colors;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    if (reduceMotion && _controller.isAnimating) _controller.stop();
+    // light mode: a calm, still, warm page (no moving bars) — friendlier and lighter on the battery
+    if ((reduceMotion || c.isLight) && _controller.isAnimating) _controller.stop();
+    if (c.isLight) return _LightBackground(child: widget.child);
 
     return Stack(
       fit: StackFit.expand,
@@ -99,6 +101,49 @@ class _AmbientBackgroundState extends State<AmbientBackground> with SingleTicker
         width: w,
         height: height,
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height)),
+      ),
+    );
+  }
+}
+
+/// Warm cream page with two soft, still color blooms (peach top-start, violet bottom-end).
+class _LightBackground extends StatelessWidget {
+  const _LightBackground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.bgDeep),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: AlignmentDirectional(-1.1, -1.05),
+                  radius: 0.9,
+                  colors: [Color(0x66FFD3B5), Color(0x00FFD3B5)],
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const AlignmentDirectional(1.2, 0.9),
+                  radius: 0.9,
+                  colors: [c.primaryLight.withValues(alpha: 0.16), c.primaryLight.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }

@@ -31,6 +31,26 @@ class AccountGate extends ConsumerWidget {
   }
 }
 
+/// A compact invitation for inside a scrolling page (e.g. the relapse report on a habit).
+class InlineAccountPrompt extends StatelessWidget {
+  const InlineAccountPrompt({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+        tinted: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(message, style: context.text.bodyMedium),
+            Space.gapMd,
+            GradientButton(label: context.l10n.accountCreateFree, onPressed: () => context.push(Routes.register)),
+          ],
+        ),
+      );
+}
+
 /// The invitation card itself, also usable inline (e.g. inside a sheet).
 class AccountInvite extends StatelessWidget {
   const AccountInvite({super.key, this.title, this.message});

@@ -7,6 +7,7 @@ export 'charts/trend_line_chart.dart';
 export 'theme.dart';
 export 'theme_x.dart';
 export 'tokens/growth_colors.dart';
+export 'tokens/pastels.dart';
 export 'tokens/spacing.dart';
 export 'tokens/typography.dart';
 export 'widgets/ambient_background.dart';

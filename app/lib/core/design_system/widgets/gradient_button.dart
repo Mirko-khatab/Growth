@@ -57,7 +57,7 @@ class GradientButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: c.primaryGradient,
           borderRadius: Radii.brPill,
-          boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.3), blurRadius: 18, offset: const Offset(0, 6))],
+          boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 3))],
         ),
         child: Material(
           type: MaterialType.transparency,

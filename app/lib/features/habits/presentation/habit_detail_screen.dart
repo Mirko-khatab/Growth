@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/design_system/design_system.dart';
+import '../../../core/ads/reward_gate.dart';
 import '../../../core/design_system/icon_sets.dart';
+import '../../auth/presentation/account_gate.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../../core/l10n/error_messages.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/formatters.dart';
@@ -65,7 +68,11 @@ class HabitDetailScreen extends ConsumerWidget {
                   if (habit.isQuit) ...[
                     Space.gapXl,
                     SectionHeader(title: l10n.reportTitle),
-                    RelapseReportView(habitId: habit.id),
+                    // server-side report: needs an account, and a video (or Premium) for free users
+                    if (ref.watch(authControllerProvider.select((a) => a.valueOrNull != null)))
+                      RewardGate(child: RelapseReportView(habitId: habit.id))
+                    else
+                      InlineAccountPrompt(message: l10n.accountRequiredReports),
                     Space.gapXl,
                     SectionHeader(title: l10n.relapsesRecent),
                     _RecentRelapses(habit: habit),

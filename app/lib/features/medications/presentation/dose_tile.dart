@@ -27,14 +27,17 @@ class DoseTile extends ConsumerWidget {
     final late = dose.isLate(DateTime.now());
     final done = dose.status != DoseStatus.pending;
 
+    final tone = context.pastels.pink;
     return GlassCard(
+      // still to take: the section's pink; done: plain, so what's left stands out
+      color: done ? null : tone.bg,
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: c.tealGlass, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: done ? c.tealGlass : c.glass, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: const Text('💊', style: TextStyle(fontSize: 22)),
           ),
@@ -64,6 +67,7 @@ class DoseTile extends ConsumerWidget {
           ),
           if (dose.status == DoseStatus.pending)
             FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: tone.fg, foregroundColor: Colors.white),
               onPressed: () => _set(ref, DoseStatus.taken),
               icon: const Icon(Icons.check_rounded),
               label: Text(l10n.doseTake),

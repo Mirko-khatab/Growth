@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ads/reward_gate.dart';
 import '../core/design_system/theme.dart';
 import '../core/l10n/kurdish_localizations.dart';
 import '../core/l10n/locale_controller.dart';
@@ -18,7 +19,9 @@ class GrowthApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // background sync lives as long as the app
-    ref.watch(syncCoordinatorProvider);
+    ref
+      ..watch(syncCoordinatorProvider)
+      ..watch(adsBootstrapProvider);
     return MaterialApp.router(
       title: Brand.appName,
       debugShowCheckedModeBanner: false,

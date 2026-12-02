@@ -102,30 +102,33 @@ class GrowthColors extends ThemeExtension<GrowthColors> {
     chartExpense: Color(0xFFD95926),
   );
 
+  /// Bright & friendly (the default): warm cream page, solid white cards with soft shadows,
+  /// a cheerful indigo-violet accent. White text on [primary] passes WCAG AA.
   static const light = GrowthColors(
-    bgDeep: Color(0xFFD5E8E8),
-    bg: Color(0xFFE8F5F5), // pale teal
-    glass: Color(0x99FFFFFF), // white 60%
-    glassBorder: Color(0xB3FFFFFF), // white 70%
-    tealGlass: Color(0x263F8E8C),
-    // darker teals keep white button text readable on light backgrounds
-    primary: Color(0xFF367B79),
-    primaryLight: Color(0xFF3F8E8C), // dark teal
+    bgDeep: Color(0xFFFFF7EE), // warm cream page
+    bg: Color(0xFFFFFFFF),
+    glass: Color(0xFFFFFFFF), // cards are solid white in light mode
+    glassBorder: Color(0xFFF0E6DB), // soft beige hairline
+    tealGlass: Color(0xFFEEEDFF), // pastel violet for highlighted cards
+    primary: Color(0xFF5B4CF0), // indigo-violet
+    primaryLight: Color(0xFF8E7DFF),
     onPrimary: Color(0xFFFFFFFF),
-    primaryMuted: Color(0xFF6FA9A8),
-    onBg: Color(0xFF0E1A22), // ink
-    onBgMuted: Color(0xFF4E6470),
-    hint: Color(0xFF7D8F98),
-    fireStart: Color(0xFFFFA62B),
-    fireEnd: Color(0xFFF2542D),
-    success: Color(0xFF1FA06A),
-    danger: Color(0xFFE04848),
-    warning: Color(0xFFD99A00),
-    ambientBar: Color(0x2E46BEBC),
+    primaryMuted: Color(0xFFA9A0FF),
+    onBg: Color(0xFF1F1B2E), // ink
+    onBgMuted: Color(0xFF6B6480),
+    hint: Color(0xFFA49DB5),
+    fireStart: Color(0xFFFFB020),
+    fireEnd: Color(0xFFFF5A36),
+    success: Color(0xFF12A150),
+    danger: Color(0xFFE5484D),
+    warning: Color(0xFFE08A00),
+    ambientBar: Color(0x33FFC8A8), // peach glow
     chartIncome: Color(0xFF15936A),
     chartExpense: Color(0xFFD4561F),
   );
 
+  /// Light mode uses solid cards with a soft shadow instead of frosted glass.
+  bool get isLight => bgDeep.computeLuminance() > 0.5;
   @override
   GrowthColors copyWith({
     Color? bgDeep,

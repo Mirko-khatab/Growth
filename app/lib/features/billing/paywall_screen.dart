@@ -237,14 +237,12 @@ class _Features extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.colors;
+    // Every feature is free; Premium is about never seeing an ad.
     final features = [
-      (Icons.local_fire_department_rounded, l10n.payFeatHabits),
-      (Icons.insights_rounded, l10n.payFeatReports),
-      (Icons.account_balance_wallet_rounded, l10n.payFeatMoney),
-      (Icons.fitness_center_rounded, l10n.payFeatGym),
-      (Icons.restaurant_rounded, l10n.payFeatNutrition),
-      (Icons.repeat_rounded, l10n.payFeatRecurring),
-      (Icons.ios_share_rounded, l10n.payFeatExport),
+      (Icons.block_rounded, l10n.payFeatNoAds),
+      (Icons.insights_rounded, l10n.payFeatReportsNoVideo),
+      (Icons.ios_share_rounded, l10n.payFeatExportNoVideo),
+      (Icons.favorite_rounded, l10n.payFeatSupport),
     ];
     return GlassCard(
       child: Column(

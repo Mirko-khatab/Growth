@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/design_system/design_system.dart';
+import '../../../core/ads/ads_service.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/modules/modules.dart';
 import '../../../core/sync/sync_engine.dart';
@@ -92,12 +93,15 @@ class SettingsScreen extends ConsumerWidget {
                 _Link(icon: Icons.menu_book_rounded, label: l10n.journalTitle, route: Routes.journal),
                 _Link(icon: Icons.flag_rounded, label: l10n.goalsTitle, route: Routes.goals),
                 _Link(icon: Icons.insights_rounded, label: l10n.reviewTitle, route: Routes.review),
-                ListTile(
-                  leading: Icon(Icons.ios_share_rounded, color: context.colors.primary),
-                  title: Text(l10n.exportTitle, style: context.text.bodyLarge),
-                  trailing: const ProBadge(),
-                  onTap: () => showExportSheet(context),
-                ),
+                // exports come from the server, so they need an account
+                if (user != null)
+                  ListTile(
+                    leading: Icon(Icons.ios_share_rounded, color: context.colors.primary),
+                    title: Text(l10n.exportTitle, style: context.text.bodyLarge),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => showExportSheet(context),
+                  ),
+                if (!isPro) const _AdPrivacyChoices(),
               ],
             ),
           ),
@@ -207,6 +211,27 @@ class SettingsScreen extends ConsumerWidget {
         ),
         ],
       ],
+    );
+  }
+}
+
+/// Required by Google's consent rules (EEA / UK / Switzerland): a way to change ad consent later.
+/// Hidden everywhere it isn't required.
+class _AdPrivacyChoices extends ConsumerWidget {
+  const _AdPrivacyChoices();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ads = ref.watch(adsServiceProvider);
+    return FutureBuilder<bool>(
+      future: ads.privacyOptionsRequired().catchError((_) => false),
+      builder: (context, snap) => snap.data != true
+          ? const SizedBox.shrink()
+          : ListTile(
+              leading: Icon(Icons.privacy_tip_outlined, color: context.colors.primary),
+              title: Text(context.l10n.adPrivacyChoices, style: context.text.bodyLarge),
+              onTap: ads.showPrivacyOptions,
+            ),
     );
   }
 }

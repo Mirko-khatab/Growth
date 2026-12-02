@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/domain/app_user.dart';
 import '../features/billing/admin_payments_screen.dart';
 import '../features/billing/paywall_screen.dart';
+import '../core/ads/reward_gate.dart';
 import '../core/design_system/design_system.dart';
 import '../features/auth/presentation/account_gate.dart';
 import '../features/auth/presentation/auth_controller.dart';
@@ -113,7 +114,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, __) => AccountGate(
               fullScreen: true,
               message: context.l10n.accountRequiredReports,
-              child: const MedicationReportScreen(),
+              child: RewardGate(fullScreen: true, title: context.l10n.medReport, child: const MedicationReportScreen()),
             ),
           ),
         ],
@@ -123,7 +124,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, __) => AccountGate(
           fullScreen: true,
           message: context.l10n.accountRequiredReports,
-          child: const ReviewScreen(),
+          child: RewardGate(fullScreen: true, title: context.l10n.reviewTitle, child: const ReviewScreen()),
         ),
       ),
       GoRoute(path: Routes.paywall, builder: (_, __) => const AccountGate(fullScreen: true, child: PaywallScreen())),
@@ -148,7 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, __) => AccountGate(
                       fullScreen: true,
                       message: context.l10n.accountRequiredReports,
-                      child: const PlannerReportScreen(),
+                      child: RewardGate(fullScreen: true, title: context.l10n.plannerReport, child: const PlannerReportScreen()),
                     ),
                   ),
                 ],

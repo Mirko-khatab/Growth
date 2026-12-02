@@ -18,13 +18,17 @@ class TabPage extends StatelessWidget {
     final scroll = CustomScrollView(
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       slivers: [
-        SliverAppBar(
-          pinned: false,
-          floating: true,
-          backgroundColor: Colors.transparent,
-          title: Text(title),
-          actions: actions,
-        ),
+        // an empty title means the page brings its own header (Today's greeting)
+        if (title.isEmpty && (actions?.isEmpty ?? true))
+          SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).top + Space.lg))
+        else
+          SliverAppBar(
+            pinned: false,
+            floating: true,
+            backgroundColor: Colors.transparent,
+            title: Text(title),
+            actions: actions,
+          ),
         for (final (i, s) in slivers.indexed)
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: Space.page), sliver: _entrance(s, i)),
         const SliverToBoxAdapter(child: SizedBox(height: 120)),

@@ -9,8 +9,8 @@ class ThemeModeController extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
     final saved = ref.watch(sharedPreferencesProvider).getString(_key);
-    // dark is the signature look, so it's the default rather than "system"
-    return ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.dark);
+    // bright & friendly is the default look; dark stays one tap away in Me
+    return ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.light);
   }
 
   Future<void> set(ThemeMode mode) async {

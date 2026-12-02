@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/design_system/design_system.dart';
-import '../../core/entitlements/entitlement_gate.dart';
-import '../../core/entitlements/entitlements.dart';
+import '../../core/ads/reward_gate.dart';
 import '../../core/l10n/error_messages.dart';
 import 'review_models.dart';
 import 'reviews_data.dart';
@@ -22,6 +21,8 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
   ExportType? _busy;
 
   Future<void> _export(ExportType type) async {
+    // free users watch a video (or have one from the last 24 hours); Premium goes straight through
+    if (!await ensureReportsUnlocked(context, ref) || !mounted) return;
     setState(() => _busy = type);
     try {
       await ref.read(reviewsRepositoryProvider).exportAndShare(type);
@@ -48,21 +49,18 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
       children: [
         Text(l10n.exportBody, style: context.text.bodyMedium?.copyWith(color: c.onBgMuted)),
         Space.gapLg,
-        EntitlementGate(
-          feature: Feature.exportData,
-          child: Column(
-            children: [
-              for (final (type, label, icon) in options)
-                ListTile(
-                  leading: Icon(icon, color: c.primary),
-                  title: Text(label),
-                  trailing: _busy == type
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.ios_share_rounded),
-                  onTap: _busy == null ? () => _export(type) : null,
-                ),
-            ],
-          ),
+        Column(
+          children: [
+            for (final (type, label, icon) in options)
+              ListTile(
+                leading: Icon(icon, color: c.primary),
+                title: Text(label),
+                trailing: _busy == type
+                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.ios_share_rounded),
+                onTap: _busy == null ? () => _export(type) : null,
+              ),
+          ],
         ),
       ],
     );

@@ -113,7 +113,8 @@ class _GlassNavBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         boxShadow: [
-                          BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 32, spreadRadius: 4)
+                          // a glow suits the dark theme; on light it would read as a blob
+                          if (!c.isLight) BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 32, spreadRadius: 4)
                         ],
                       ),
                     ),
